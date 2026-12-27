@@ -1,0 +1,29 @@
+# The single list of tools in PhobOS. The ISO build, `phobos tools`,
+# `phobos doctor` and the smoke test all read this file, so a tool is
+# added or removed in exactly one place.
+#
+# Fields of each [[tool]] entry:
+#   name      what the user types or knows the tool as
+#   category  recon | web | network | passwords | reversing | forensics |
+#             exploitation | ai
+#   summary   one short sentence
+#   source    debian | pypi | npm | release
+#   package   Debian package, PyPI/npm name, or upstream project
+#   version   exact version (not used for debian: apt decides)
+#   python    Python version for the isolated environment (pypi only)
+#   url       download address (release only)
+#   sha256    checksum of that download (release only)
+#   license   SPDX identifier
+#   homepage  project page
+#   smoke     command, as a list, that must exit with one of `smoke_ok`
+#   smoke_ok  accepted exit codes, default [0]
+
+[[tool]]
+name = "nmap"
+category = "recon"
+summary = "Scans networks for hosts, open ports and services."
+source = "debian"
+package = "nmap"
+license = "NPSL"
+homepage = "https://nmap.org"
+smoke = ["nmap", "--version"]

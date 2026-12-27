@@ -1,0 +1,31 @@
+# Build output and anything large or machine-generated never enters the repo.
+/out/
+/work/
+/cache/
+/logs/
+*.iso
+*.img
+*.qcow2
+*.raw
+*.vmdk
+*.vdi
+*.squashfs
+*.log
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.bin
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+# Local secrets and editor files
+.env
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
