@@ -1,0 +1,26 @@
+#!/bin/sh
+# Gives the system its own name. The original Debian files are diverted, so a
+# base-files update cannot put them back.
+set -e
+VERSION="$(cat /usr/share/phobos/version)"
+
+dpkg-divert --quiet --local --rename --add /usr/lib/os-release
+cat > /usr/lib/os-release <<EOF
+PRETTY_NAME="PhobOS™ $VERSION (based on Debian 13)"
+NAME="PhobOS"
+VERSION_ID="$VERSION"
+VERSION="$VERSION"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+ID=phobos
+ID_LIKE=debian
+HOME_URL="https://github.com/AutoPhobos/PhobOS"
+SUPPORT_URL="https://github.com/AutoPhobos/PhobOS"
+BUG_REPORT_URL="https://github.com/AutoPhobos/PhobOS/issues"
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+
+echo "phobos" > /etc/hostname
+printf 'PhobOS™ %s \\n \\l\n\n' "$VERSION" > /etc/issue
+printf 'PhobOS™ %s\n' "$VERSION" > /etc/issue.net
+: > /etc/motd

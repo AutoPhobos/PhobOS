@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Drive a PhobOS virtual machine from outside, the way a person would.
+
+The ISO contains no test account, agent or other back door. This module starts
+QEMU, looks at the screen and types on the virtual keyboard. Test scripts reach
+the machine on a small extra disk, and their results come back on it.
+"""
+
+import json
+import shutil
+import socket
+import subprocess
+import time
+from pathlib import Path
+
+OVMF_CODE = Path("/usr/share/OVMF/OVMF_CODE_4M.fd")
+OVMF_VARS = Path("/usr/share/OVMF/OVMF_VARS_4M.fd")
+
+# QEMU names keys by their position on a US keyboard.
+PLAIN = {" ": "spc", "-": "minus", "=": "equal", "[": "bracket_left", "]": "bracket_right",
+         ";": "semicolon", "'": "apostrophe", "`": "grave_accent", "\\": "backslash",
+         ",": "comma", ".": "dot", "/": "slash", "\n": "ret", "\t": "tab"}
+SHIFTED = {"!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6", "&": "7", "*": "8",
+           "(": "9", ")": "0", "_": "minus", "+": "equal", "{": "bracket_left",
+           "}": "bracket_right", ":": "semicolon", '"': "apostrophe", "~": "grave_accent",
+           "|": "backslash", "<": "comma", ">": "dot", "?": "slash"}
+
+
+def keys_for(char):
+    """Return the list of keys to press together for one character."""
+    if char in PLAIN:
+        return [PLAIN[char]]
+    if char in SHIFTED:
+        return ["shift", SHIFTED[char]]
+    if char.isupper():
+        return ["shift", char.lower()]
+    return [char]
+
+
+class VM:
+    """One running virtual machine. Use it in a `with` block so it always stops."""
+
+    def __init__(self, folder, firmware="bios", iso=None, disk=None, share=None,
+                 memory=4096, cpus=4, network=True):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.serial_log = self.folder / "serial.log"
+        self.serial_log.write_text("")
+        self.qmp_path = self.folder / "qmp.sock"
+        self.qmp_path.unlink(missing_ok=True)
+
+        # KVM makes the machine about ten times faster, but cloud machines
+        # often lack it. Everything here also works with plain emulation.
+        self.kvm = Path("/dev/kvm").exists()
+        accel = ["-accel", "kvm", "-cpu", "host"] if self.kvm else \
+                ["-accel", "tcg,thread=multi,tb-size=1024", "-cpu", "max"]
+
+        cmd = ["qemu-system-x86_64", "-machine", "q35", *accel,
+               "-m", str(memory), "-smp", str(cpus),
+               "-display", "none", "-device", "VGA,xres=1280,yres=800,edid=on",
+               "-serial", f"file:{self.serial_log}",
+               "-qmp", f"unix:{self.qmp_path},server=on,wait=off",
+               "-device", "qemu-xhci", "-device", "usb-tablet",
+               "-device", "virtio-rng-pci"]
+        if network:
+            cmd += ["-nic", "user,model=virtio-net-pci"]
+        else:
+            cmd += ["-nic", "none"]
+        if firmware == "uefi":
+            # UEFI saves its settings, so each machine gets its own copy.
+            variables = self.folder / "uefi-vars.fd"
+            if not variables.exists():
+                shutil.copy(OVMF_VARS, variables)
+            cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+                    "-drive", f"if=pflash,format=raw,file={variables}"]
+        if disk:
+            cmd += ["-drive", f"file={disk},if=none,id=main,format=qcow2,cache=unsafe",
+                    "-device", "virtio-blk-pci,drive=main,serial=phobosdisk"]
+        if share:
+            cmd += ["-drive", f"file={share},if=none,id=share,format=raw,cache=writethrough",
+                    "-device", "virtio-blk-pci,drive=share,serial=phobosshare"]
+        if iso:
+            cmd += ["-cdrom", str(iso), "-boot", "d"]
+        self.cmd = cmd
+        self.process = None
+        self.qmp = None
+
+    def __enter__(self):
+        errors = open(self.folder / "qemu.log", "w")
+        self.process = subprocess.Popen(self.cmd, stdout=errors, stderr=errors)
+        for _ in range(100):
+            if self.qmp_path.exists():
+                break
+            if self.process.poll() is not None:
+                raise RuntimeError((self.folder / "qemu.log").read_text())
+            time.sleep(0.1)
+        self.socket = socket.socket(socket.AF_UNIX)
+        self.socket.connect(str(self.qmp_path))
+        self.qmp = self.socket.makefile("rw")
+        self.qmp.readline()  # greeting
+        self.command("qmp_capabilities")
+        return self
+
+    def __exit__(self, *_):
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(20)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+
+    def command(self, name, **arguments):
+        """Send one command to QEMU and return its answer."""
+        self.qmp.write(json.dumps({"execute": name, "arguments": arguments}) + "\n")
+        self.qmp.flush()
+        while True:
+            reply = json.loads(self.qmp.readline())
+            if "return" in reply:
+                return reply["return"]
+            if "error" in reply:
+                raise RuntimeError(reply["error"]["desc"])
+            # Anything else is an event, such as a reset. Skip it.
+
+    def screenshot(self, name):
+        path = self.folder / f"{name}.png"
+        self.command("screendump", filename=str(path), format="png")
+        return path
+
+    def press(self, *keys, hold=80):
+        self.command("send-key", keys=[{"type": "qcode", "data": k} for k in keys],
+                     **{"hold-time": hold})
+        time.sleep(hold / 1000 + 0.05)
+
+    def type(self, text):
+        for char in text:
+            self.press(*keys_for(char), hold=40)
+
+    def serial(self):
+        return self.serial_log.read_text(errors="replace")
+
+    def alive(self):
+        return self.process.poll() is None
+
+    def wait_serial(self, marker, timeout):
+        """Wait until the machine prints `marker` on its serial port."""
+        end = time.time() + timeout
+        while time.time() < end:
+            if marker in self.serial():
+                return True
+            if not self.alive():
+                return False
+            time.sleep(1)
+        return False
+
+    def wait_console(self, timeout, login=None):
+        """Wait until text console 2 answers.
+
+        In the live system that console is logged in already. On an installed
+        system, pass login=(user, password).
+        """
+        end = time.time() + timeout
+        attempt = 0
+        while time.time() < end:
+            attempt += 1
+            marker = f"CONSOLE-{attempt}-OK"
+            self.press("ctrl", "alt", "f2")
+            time.sleep(3)
+            if login:
+                self.type(login[0] + "\n")
+                time.sleep(6)
+                self.type(login[1] + "\n")
+                time.sleep(8)
+            # The marker is split, so the echoed command cannot match it.
+            command = f"echo CONSOLE-{attempt}-'OK' | sudo tee /dev/ttyS0"
+            self.type(command + "\n")
+            if login:
+                time.sleep(4)
+                self.type(login[1] + "\n")
+            if self.wait_serial(marker, 15):
+                return True
+        return False
+
+
+def make_share(path, files, size_mb=64):
+    """Create the small exchange disk and copy `files` (paths) onto it."""
+    path = Path(path)
+    path.unlink(missing_ok=True)
+    with open(path, "wb") as f:
+        f.truncate(size_mb * 1024 * 1024)
+    subprocess.run(["mkfs.vfat", "-n", "PHOBOSTEST", str(path)], check=True,
+                   stdout=subprocess.DEVNULL)
+    for file in files:
+        subprocess.run(["mcopy", "-i", str(path), str(file), "::/"], check=True)
+    return path
+
+
+def read_share(path, folder):
+    """Copy everything on the exchange disk to `folder`."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["mcopy", "-s", "-n", "-o", "-i", str(path), "::/*", str(folder)], check=True)
+    return folder
