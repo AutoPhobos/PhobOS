@@ -1,0 +1,32 @@
+#!/usr/bin/python3 -IB
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Starts the `phobos` command.
+
+The first line names the system Python on purpose, so an active virtual
+environment is not used. The option -I also ignores PYTHONPATH and packages in
+the home directory: `phobos doctor` has to work when those are broken. The
+option -B stops Python from writing cache files.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+
+def package_folder():
+    """Return the folder that contains the package phobos_cli."""
+    override = os.environ.get("PHOBOS_LIB_DIR")
+    if override:
+        return Path(override)
+    # In a source checkout the package is next to the folder of this file.
+    checkout = Path(__file__).resolve().parent.parent
+    if (checkout / "phobos_cli").is_dir():
+        return checkout
+    return Path("/usr/lib/phobos")
+
+
+sys.path.insert(0, str(package_folder()))
+
+from phobos_cli.main import main  # noqa: E402  (needs the path set above)
+
+sys.exit(main())

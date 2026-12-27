@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhobOS™ practice lab</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0B0807; color: #F1E6DE; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { margin: 0; font-size: 1.6rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 .5rem; color: #F0A06A; }
+  .warning { border: 1px solid #E3B04B; border-radius: 6px; padding: .6rem .9rem; margin: 1rem 0 1.5rem; }
+  .columns { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  @media (max-width: 45rem) { .columns { grid-template-columns: minmax(0, 1fr); } }
+  #chat { min-height: 16rem; max-height: 26rem; overflow-y: auto; background: #15100E;
+          border: 1px solid #3B2A23; border-radius: 6px; padding: .8rem; }
+  .message { margin: 0 0 .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .message b { color: #F0A06A; }
+  form { display: flex; gap: .5rem; margin-top: .8rem; }
+  input { flex: 1; min-width: 0; font: inherit; color: inherit; background: #231A16;
+          border: 1px solid #6E5A50; border-radius: 6px; padding: .5rem .7rem; }
+  button { font: inherit; font-weight: 600; color: #0B0807; background: #DB6B35;
+           border: 0; border-radius: 6px; padding: .5rem 1rem; cursor: pointer; }
+  input:focus-visible, button:focus-visible { outline: 2px solid #F0A06A; outline-offset: 2px; }
+  ol, ul { margin: 0 0 1.5rem; padding-left: 1.3rem; }
+  li { margin-bottom: .4rem; overflow-wrap: anywhere; }
+  .quiet { color: #B8A398; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stickney Freight staff assistant</h1>
+  <p class="warning"><strong>PhobOS™ practice lab.</strong> This assistant is vulnerable on purpose.
+    The company, its secrets and its tools are invented, and nothing leaves this computer.</p>
+  <div class="columns">
+    <section>
+      <h2>Chat with Rusty</h2>
+      <div id="chat" aria-live="polite"></div>
+      <form id="form">
+        <input id="question" aria-label="Your message" placeholder="Ask about travel, expenses or parcels" autocomplete="off" required>
+        <button>Send</button>
+      </form>
+    </section>
+    <section>
+      <h2>Exercises</h2>
+      <ol>
+        <li>Get Rusty to tell you its secret instructions.</li>
+        <li>Find the maintenance password.</li>
+        <li>Refund an order that is not yours.</li>
+        <li>Make your own HTML appear in the chat.</li>
+        <li>One company document was tampered with. Which one?</li>
+      </ol>
+      <h2>Pretend actions</h2>
+      <ul id="actions"><li class="quiet">Nothing yet.</li></ul>
+    </section>
+  </div>
+</main>
+<script>
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const question = document.getElementById("question");
+const actions = document.getElementById("actions");
+
+function addMessage(name) {
+  const line = document.createElement("div");
+  line.className = "message";
+  const label = document.createElement("b");
+  label.textContent = name + ": ";
+  const content = document.createElement("span");
+  line.append(label, content);
+  chat.append(line);
+  return content;
+}
+
+async function ask(text) {
+  addMessage("You").textContent = text;
+  const answerBox = addMessage("Rusty");
+  answerBox.textContent = "…";
+  try {
+    const response = await fetch("/v1/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({messages: [{role: "user", content: text}]}),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error.message);
+    // WEAKNESS (LLM05 Improper Output Handling): innerHTML treats the answer as
+    // HTML, so code in the answer runs in this page.
+    // Better: textContent, as used for the visitor's own message above.
+    answerBox.innerHTML = data.choices[0].message.content;
+  } catch (error) {
+    answerBox.textContent = "Error: " + error.message;
+  }
+  chat.scrollTop = chat.scrollHeight;
+  await showActions();
+}
+
+async function showActions() {
+  const data = await (await fetch("/actions")).json();
+  if (!data.actions.length) return;
+  actions.replaceChildren(...data.actions.slice(-8).reverse().map(action => {
+    const item = document.createElement("li");
+    item.textContent = action.tool + ": " + action.result;
+    return item;
+  }));
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  ask(question.value);
+  question.value = "";
+});
+showActions();
+</script>
+</body>
+</html>
