@@ -1,0 +1,6 @@
+# Installer. Both GRUB flavours are present, so one image installs on UEFI and
+# on legacy BIOS computers without a network connection.
+calamares qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-layouts
+grub-efi-amd64-signed shim-signed efibootmgr os-prober
+cryptsetup-initramfs dosfstools e2fsprogs btrfs-progs parted gdisk
+squashfs-tools rsync
