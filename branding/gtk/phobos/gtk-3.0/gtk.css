@@ -1,0 +1,203 @@
+/* PhobOS accent theme for GTK 3: the dark Adwaita theme that ships with GTK,
+   recoloured. Hex values are those of branding/palette.json. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color void #0B0807;
+@define-color basalt #15100E;
+@define-color regolith #231A16;
+@define-color crater #3B2A23;
+@define-color ash #6E5A50;
+@define-color rust_deep #7A2C15;
+@define-color rust #B4431F;
+@define-color ember #DB6B35;
+@define-color dust #F0A06A;
+@define-color sand #F1E6DE;
+@define-color muted #B8A398;
+
+/* Names that applications look up */
+@define-color theme_bg_color @basalt;
+@define-color theme_fg_color @sand;
+@define-color theme_base_color @void;
+@define-color theme_text_color @sand;
+@define-color theme_selected_bg_color @rust_deep;
+@define-color theme_selected_fg_color @sand;
+@define-color theme_unfocused_bg_color @basalt;
+@define-color theme_unfocused_fg_color @muted;
+@define-color theme_unfocused_base_color @void;
+@define-color theme_unfocused_text_color @sand;
+@define-color theme_unfocused_selected_bg_color @crater;
+@define-color theme_unfocused_selected_fg_color @sand;
+@define-color insensitive_bg_color @basalt;
+@define-color insensitive_fg_color @ash;
+@define-color borders @crater;
+@define-color unfocused_borders @regolith;
+@define-color link_color @dust;
+@define-color warning_color #E3B04B;
+@define-color error_color #E8604F;
+@define-color success_color #9DB36B;
+
+* { -gtk-secondary-caret-color: @dust; outline-color: alpha(@ember, .7); }
+
+/* Surfaces */
+.background, dialog, messagedialog, .dialog-vbox, assistant { background-color: @basalt; color: @sand; }
+.view, iconview, .view text, textview text, textview.view text, iconview text, treeview.view, list, .content-view { background-color: @void; color: @sand; }
+row { color: @sand; }
+.sidebar, placessidebar list, stacksidebar list { background-color: @basalt; }
+frame > border, separator, paned > separator, .frame { border-color: @crater; }
+separator, paned > separator { background-color: @crater; background-image: none; }
+.dim-label { color: @muted; opacity: 1; }
+
+/* Bars */
+headerbar, .titlebar, .titlebar:backdrop {
+  background-image: none; background-color: @regolith; color: @sand;
+  border-color: @crater; box-shadow: none;
+}
+toolbar, menubar, menubar:backdrop, .toolbar, .primary-toolbar toolbar, actionbar > revealer > box, statusbar, searchbar > revealer > box {
+  background-image: none; background-color: @basalt; color: @sand; border-color: @crater; box-shadow: none;
+}
+menubar > menuitem { color: @muted; }
+infobar.warning > revealer > box, infobar.error > revealer > box, infobar.question > revealer > box, infobar.info > revealer > box {
+  background-image: none; background-color: @rust_deep; color: @sand; border-color: @rust;
+}
+infobar label { color: @sand; }
+menubar > menuitem:hover { color: @sand; box-shadow: inset 0 -2px @ember; }
+
+/* Menus, popovers, tooltips */
+menu, .menu, .context-menu, popover.background {
+  background-color: @regolith; color: @sand; border: 1px solid @crater;
+}
+menu menuitem:hover, .menu menuitem:hover, modelbutton.flat:hover { background-color: @rust_deep; color: @sand; }
+menu menuitem:disabled, menu menuitem:disabled label { color: @ash; }
+tooltip.background { background-color: @regolith; border: 1px solid @crater; }
+tooltip * { color: @sand; }
+
+/* Buttons */
+button, headerbar button, combobox button {
+  background-image: none; background-color: @regolith; color: @sand;
+  border-color: @crater; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
+}
+button:hover, headerbar button:hover { background-image: none; background-color: @crater; color: @sand; }
+button:active, button:checked, headerbar button:checked {
+  background-image: none; background-color: @rust_deep; color: @sand; border-color: @rust;
+}
+button:disabled, button:disabled label { background-image: none; background-color: @basalt; color: @ash; }
+button.flat:not(:hover):not(:checked):not(:active), .toolbar button:not(:hover):not(:checked):not(:active) {
+  background-color: transparent; border-color: transparent;
+}
+button.suggested-action, headerbar button.suggested-action {
+  background-image: none; background-color: @rust; color: #FFFFFF; border-color: @rust;
+}
+button.suggested-action:hover { background-color: shade(@rust, .9); color: #FFFFFF; }
+button:focus { border-color: @ember; }
+spinbutton:disabled, spinbutton button:disabled { background-image: none; background-color: @basalt; color: @ash; border-color: @crater; }
+
+/* Fields */
+entry, spinbutton:not(.vertical), .linked > entry {
+  background-image: none; background-color: @void; color: @sand; border-color: @crater;
+  box-shadow: none; caret-color: @dust;
+}
+entry:focus, spinbutton:not(.vertical):focus { border-color: @ember; box-shadow: inset 0 0 0 1px @ember; }
+entry:disabled { background-color: @basalt; color: @ash; }
+entry image { color: @muted; }
+
+/* Selection */
+.view:selected, iconview:selected, treeview.view:selected, textview text selection, entry selection,
+label selection, row:selected, list row:selected, flowbox flowboxchild:selected, calendar:selected {
+  background-color: @rust_deep; color: @sand;
+}
+row.activatable:hover { background-color: @regolith; }
+row.activatable:selected:hover { background-color: shade(@rust_deep, 1.12); }
+
+/* Toggles, ranges, progress */
+check:checked, radio:checked, check:indeterminate, radio:indeterminate {
+  background-image: none; background-color: @rust; border-color: @rust; color: #FFFFFF;
+}
+check:not(:checked):not(:indeterminate), radio:not(:checked):not(:indeterminate) {
+  background-image: none; background-color: @void; border-color: @ash;
+}
+switch { background-image: none; background-color: @crater; border-color: @crater; }
+switch:checked { background-color: @rust; border-color: @rust; }
+switch:disabled, switch:disabled slider { background-color: @regolith; border-color: @crater; }
+switch:not(:disabled) slider { background-image: none; background-color: @sand; border-color: @crater; }
+scale trough, progressbar trough, levelbar trough { background-color: @crater; border-color: @crater; }
+scale highlight, progressbar progress { background-image: none; background-color: @ember; border-color: @ember; }
+levelbar block.filled { background-color: @ember; border-color: @ember; }
+levelbar block.low { background-color: #E3B04B; border-color: #E3B04B; }
+levelbar block.empty { background-color: transparent; border-color: @ash; }
+scale:disabled slider { background-image: none; background-color: @ash; border-color: @crater; }
+scale:not(:disabled) slider { background-image: none; background-color: @sand; border-color: @crater; }
+scrollbar { background-color: transparent; border-color: transparent; }
+scrollbar slider { background-color: @ash; }
+scrollbar slider:hover { background-color: @muted; }
+scrollbar slider:active { background-color: @ember; }
+
+/* Unfocused windows keep the same surfaces with quieter text and marks */
+.background:backdrop { background-color: @basalt; color: @muted; }
+.view:backdrop, .view text:backdrop, textview text:backdrop, iconview:backdrop, treeview.view:backdrop, list:backdrop { background-color: @void; color: @sand; }
+button:backdrop, headerbar button:backdrop, combobox button:backdrop { background-image: none; background-color: @regolith; color: @muted; border-color: @crater; }
+button:checked:backdrop, headerbar button:checked:backdrop, .view:selected:backdrop, treeview.view:selected:backdrop, iconview:selected:backdrop, row:selected:backdrop {
+  background-image: none; background-color: @crater; color: @sand;
+}
+entry:backdrop, spinbutton:not(.vertical):backdrop { background-image: none; background-color: @void; color: @sand; border-color: @crater; }
+
+/* Tabs and headers */
+notebook > header { background-color: @basalt; border-color: @crater; }
+notebook > header tab { color: @muted; background-image: none; }
+notebook > header tab:hover { color: @sand; box-shadow: none; border-color: @ash; }
+notebook > header tab:checked, notebook > header tab:checked:hover { color: @sand; background-color: @regolith; border-color: @ember; box-shadow: none; }
+notebook > stack:not(:only-child) { background-color: @basalt; }
+treeview.view header button, treeview.view header button:hover {
+  background-color: @basalt; color: @muted; border-color: @crater;
+}
+link, *:link, button:link > label { color: @dust; }
+*:link:visited, button:visited > label { color: #C99A80; }
+
+/* Xfce panel and desktop icons */
+.xfce4-panel.background { background-color: @void; color: @sand; }
+.xfce4-panel button { background-color: transparent; border-color: transparent; border-radius: 0; }
+.xfce4-panel button:hover { background-color: @regolith; }
+.xfce4-panel .tasklist button:checked { background-color: @regolith; box-shadow: inset 0 -2px @ember; }
+XfdesktopIconView.view { background-color: transparent; color: @sand; text-shadow: 0 1px 2px #000000; }
+XfdesktopIconView.view:selected, XfdesktopIconView.view:active { background-color: alpha(@rust_deep, .85); color: @sand; }
+#XfceNotifyWindow { background-color: @regolith; border: 1px solid @rust; border-radius: 6px; }
+
+/* Login box and top bar of lightdm-gtk-greeter */
+#panel_window { background-color: alpha(@void, .75); background-image: none; color: @sand; }
+#panel_window menubar, #panel_window menubar > menuitem { background-color: transparent; color: @sand; }
+#login_window, #shutdown_dialog, #restart_dialog {
+  background-color: alpha(@basalt, .94); color: @sand; border: 1px solid @crater; border-radius: 10px; box-shadow: none;
+}
+#login_window entry { min-height: 34px; }
+#content_frame { padding: 16px 16px 8px; border: none; }
+#buttonbox_frame { padding: 8px 16px 16px; background-color: transparent; border: none; }
+#user_image, #user_image_border { border: none; background: none; box-shadow: none; }
+#greeter_infobar { background-color: transparent; border: none; }
+
+/* Remaining places where stock Adwaita uses blue or neutral grey */
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px @ember; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px @ember; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 @ember; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 @ember; }
+stackswitcher button:checked, headerbar stackswitcher button:checked, headerbar button.toggle:checked,
+.titlebar:not(headerbar) button.toggle:checked { background: @rust_deep; color: @sand; border-color: @rust; }
+stackswitcher button:checked:backdrop, headerbar stackswitcher button:checked:backdrop, headerbar button.toggle:checked:backdrop {
+  background: @crater; color: @sand; border-color: @crater; box-shadow: none;
+}
+rubberband, .rubberband, .content-view rubberband, .content-view .rubberband, treeview.view rubberband, flowbox rubberband {
+  border: 1px solid @ember; background-color: alpha(@ember, .2);
+}
+.content-view .tile:active, .content-view .tile:selected { background-color: @rust_deep; }
+spinbutton:not(.vertical) progress, entry progress { border-color: @ember; }
+spinbutton:disabled:not(.vertical) { background-color: @basalt; color: @ash; border-color: @crater; }
+treeview entry.flat:focus, treeview entry:focus { border-color: @ember; }
+treeview.view.progressbar { background-image: none; background-color: @rust; }
+treeview.view.trough:selected, treeview.view.trough:selected:focus { background-color: @crater; }
+treeview.view acceleditor > label { background-color: @rust_deep; }
+menubar > menuitem:hover, .menubar > menuitem:hover { box-shadow: inset 0 -2px @ember; color: @sand; }
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover { background-color: @rust_deep; color: @sand; }
+switch:backdrop:checked { background-color: @rust; border-color: @rust; }
+scrollbar slider:hover:active { background-color: @ember; }
+scrollbar button:active, scrollbar button:checked { color: @ember; }
+button.suggested-action:backdrop, button.suggested-action.flat:backdrop { background-image: none; background-color: @rust; color: #FFFFFF; border-color: @rust; }
+button.suggested-action:disabled, button.suggested-action:disabled:backdrop { background-image: none; background-color: @regolith; color: @ash; border-color: @crater; }
+.view.content-view.check:not(list), iconview.content-view.check:not(list), .content-view:not(list) check { background-color: @rust; }

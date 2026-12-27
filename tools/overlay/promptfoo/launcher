@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs promptfoo with the Node.js version it needs, which Debian 13 lacks.
+# The switches are repeated from environment.conf for sudo, cron and the like.
+# promptfoo has no switch for one last request: with telemetry off, it still
+# reports "telemetry disabled" to r.promptfoo.app once per run.
+export PROMPTFOO_DISABLE_TELEMETRY="${PROMPTFOO_DISABLE_TELEMETRY:-1}"
+export PROMPTFOO_DISABLE_UPDATE="${PROMPTFOO_DISABLE_UPDATE:-1}"
+exec /opt/phobos/node/bin/node \
+    /opt/phobos/npm/promptfoo/node_modules/promptfoo/dist/src/entrypoint.js "$@"

@@ -1,0 +1,12 @@
+#!/bin/sh
+# By default every scan asks the vendor's server (api.pdtm.sh) for updates.
+# This launcher does so only when the user asks for an update.
+nuclei=/opt/phobos/tools/nuclei/nuclei
+for arg; do
+    case $arg in
+    -ut | --ut | -update-templates | --update-templates) exec "$nuclei" "$@" ;;
+    esac
+done
+[ -d "$HOME/nuclei-templates" ] ||
+    echo "nuclei: no templates yet, get them with: nuclei -update-templates" >&2
+exec "$nuclei" -disable-update-check "$@"

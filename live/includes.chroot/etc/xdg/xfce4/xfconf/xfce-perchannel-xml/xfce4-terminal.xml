@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The colours are those of branding/xfce/phobos.theme. -->
+<channel name="xfce4-terminal" version="1.0">
+  <property name="color-foreground" type="string" value="#F1E6DE"/>
+  <property name="color-background" type="string" value="#0B0807"/>
+  <property name="color-cursor-use-default" type="bool" value="false"/>
+  <property name="color-cursor" type="string" value="#F0A06A"/>
+  <property name="color-cursor-foreground" type="string" value="#0B0807"/>
+  <property name="color-selection-use-default" type="bool" value="false"/>
+  <property name="color-selection-background" type="string" value="#7A2C15"/>
+  <property name="color-selection" type="string" value="#F1E6DE"/>
+  <property name="tab-activity-color" type="string" value="#DB6B35"/>
+  <property name="color-palette" type="string" value="#3B2A23;#E8604F;#9DB36B;#E3B04B;#7FA6B8;#C98AA0;#7FB5A6;#D9C8BC;#8C766A;#FF8A73;#BCD08A;#F5CB73;#A3C6D6;#E3AEBF;#A3D1C4;#F1E6DE"/>
+  <property name="font-use-system" type="bool" value="true"/>
+  <property name="misc-default-geometry" type="string" value="100x28"/>
+</channel>

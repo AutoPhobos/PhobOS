@@ -1,0 +1,12 @@
+{
+  "name": "phobos-promptfoo",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "@esbuild/linux-x64": "0.28.2",
+    "@libsql/linux-x64-gnu": "0.5.29",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "promptfoo": "0.128.0"
+  }
+}

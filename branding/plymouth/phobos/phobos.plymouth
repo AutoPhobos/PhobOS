@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=PhobOS
+Description=Phobos over a near-black sky, with a point of light in orbit
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/phobos
+ScriptFile=/usr/share/plymouth/themes/phobos/phobos.script

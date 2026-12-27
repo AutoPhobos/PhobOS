@@ -1,0 +1,13 @@
+[Scheme]
+Name=PhobOS™
+ColorForeground=#F1E6DE
+ColorBackground=#0B0807
+ColorCursorUseDefault=FALSE
+ColorCursor=#F0A06A
+ColorCursorForeground=#0B0807
+ColorSelectionUseDefault=FALSE
+ColorSelectionBackground=#7A2C15
+ColorSelection=#F1E6DE
+ColorBoldUseDefault=TRUE
+TabActivityColor=#DB6B35
+ColorPalette=#3B2A23;#E8604F;#9DB36B;#E3B04B;#7FA6B8;#C98AA0;#7FB5A6;#D9C8BC;#8C766A;#FF8A73;#BCD08A;#F5CB73;#A3C6D6;#E3AEBF;#A3D1C4;#F1E6DE

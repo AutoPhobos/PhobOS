@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=PhobOS™
+Comment=Dark theme in the colours of Phobos, on top of Adwaita
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=phobos
+MetacityTheme=phobos

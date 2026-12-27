@@ -4,5 +4,5 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 apt-get purge -y live-boot live-boot-initramfs-tools live-config live-config-systemd calamares
-rm -f /usr/share/applications/phobos-install.desktop /etc/xdg/autostart/phobos-installer-icon.desktop
-rm -rf /etc/calamares /usr/share/phobos/installer
+rm -f /usr/share/applications/phobos-install.desktop /etc/xdg/autostart/phobos-live-desktop.desktop /usr/lib/phobos/live-desktop
+rm -rf /etc/calamares

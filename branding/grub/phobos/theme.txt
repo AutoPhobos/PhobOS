@@ -1,0 +1,74 @@
+# PhobOS GRUB theme. Colours come from branding/palette.json.
+#
+# Fonts are not part of this directory. The build has to create them from
+# fonts-dejavu-core and put them next to this file (or load them in grub.cfg):
+#   grub-mkfont -s 18 -o dejavu-sans-18.pf2      DejaVuSans.ttf
+#   grub-mkfont -s 14 -o dejavu-sans-14.pf2      DejaVuSans.ttf
+#   grub-mkfont -s 14 -o dejavu-sans-mono-14.pf2 DejaVuSansMono.ttf
+# GRUB then knows them as "DejaVu Sans Regular 18", "DejaVu Sans Regular 14"
+# and "DejaVu Sans Mono Regular 14".
+
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-image-h-align: "right"
+desktop-color: "#0B0807"
+terminal-font: "DejaVu Sans Mono Regular 14"
+terminal-left: "8%"
+terminal-top: "12%"
+terminal-width: "84%"
+terminal-height: "76%"
+terminal-border: "8"
+
++ image {
+    left = 7%
+    top = 17%
+    width = 329
+    height = 84
+    file = "wordmark.png"
+}
+
++ boot_menu {
+    left = 7%
+    top = 36%
+    width = 44%
+    height = 42%
+    item_font = "DejaVu Sans Regular 18"
+    item_color = "#B8A398"
+    selected_item_font = "DejaVu Sans Regular 18"
+    selected_item_color = "#F1E6DE"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 40
+    item_padding = 0
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = true
+    scrollbar_width = 4
+    scrollbar_thumb = "scroll_*.png"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 7%
+    top = 82%
+    width = 44%
+    height = 24
+    font = "DejaVu Sans Regular 14"
+    text = "@TIMEOUT_NOTIFICATION_LONG@"
+    text_color = "#F1E6DE"
+    fg_color = "#7A2C15"
+    bg_color = "#231A16"
+    border_color = "#3B2A23"
+}
+
++ label {
+    left = 7%
+    top = 88%
+    width = 86%
+    font = "DejaVu Sans Regular 14"
+    color = "#B8A398"
+    align = "left"
+    text = "Up/Down: choose    Enter: start    E: edit    C: command line"
+}

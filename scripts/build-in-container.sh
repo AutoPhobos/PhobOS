@@ -32,7 +32,7 @@ lb config noauto \
     --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" \
     --mirror-chroot-security "$SECURITY" \
     --mirror-binary http://deb.debian.org/debian \
-    --mirror-binary-security http://security.debian.org/debian-security \
+    --mirror-binary-security http://deb.debian.org/debian-security \
     --security true --updates true --backports false \
     --apt-recommends false --apt-indices false \
     --binary-images iso-hybrid --bootloaders "syslinux grub-efi" \

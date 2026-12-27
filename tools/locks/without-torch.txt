@@ -1,0 +1,2 @@
+# Used by update-locks.sh for tools with torch = "none"
+torch; sys_platform == 'never'

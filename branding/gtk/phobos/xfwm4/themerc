@@ -1,0 +1,14 @@
+# PhobOS window frames. The images are made by branding/src/render.py.
+active_text_color=#F1E6DE
+inactive_text_color=#B8A398
+title_shadow_active=false
+title_shadow_inactive=false
+full_width_title=true
+title_alignment=center
+button_layout=|HMC
+button_offset=4
+button_spacing=2
+maximized_offset=0
+show_app_icon=false
+shadow_opacity=40
+shadow_delta_y=-2

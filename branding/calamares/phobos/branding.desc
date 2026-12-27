@@ -1,0 +1,47 @@
+# PhobOS branding for Calamares 3.3: goes to /etc/calamares/branding/phobos/
+# Colours come from branding/palette.json.
+---
+componentName: phobos
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+
+windowExpanding: normal
+windowSize: 1024px,640px
+windowPlacement: center
+
+sidebar: widget
+navigation: widget
+
+strings:
+    productName: "PhobOS™"
+    shortProductName: "PhobOS™"
+    version: "0.1"
+    shortVersion: "0.1"
+    versionedName: "PhobOS™ 0.1"
+    shortVersionedName: "PhobOS™ 0.1"
+    # Written to the boot loader, so plain ASCII without the mark.
+    bootloaderEntryName: PhobOS
+    productUrl: "https://github.com/AutoPhobos/PhobOS"
+    supportUrl: "https://github.com/AutoPhobos/PhobOS/issues"
+    knownIssuesUrl: "https://github.com/AutoPhobos/PhobOS/issues"
+    releaseNotesUrl: "https://github.com/AutoPhobos/PhobOS"
+
+images:
+    productLogo: "logo.png"
+    productIcon: "icon.png"
+    productWelcome: "welcome.png"
+
+style:
+    SidebarBackground: "#0B0807"
+    SidebarText: "#B8A398"
+    SidebarTextCurrent: "#F1E6DE"
+    SidebarBackgroundCurrent: "#7A2C15"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+uploadServer:
+    type: "none"
+    url: ""
+    sizeLimit: 0

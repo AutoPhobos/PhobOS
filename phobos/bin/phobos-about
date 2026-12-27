@@ -1,0 +1,31 @@
+#!/usr/bin/python3 -IB
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The "About PhobOS" window: logo, version, trademark notice and licenses."""
+
+import subprocess
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GdkPixbuf, Gtk  # noqa: E402  (needs the line above)
+
+LOGO = "/usr/share/icons/hicolor/256x256/apps/phobos-logo.png"
+
+
+def main():
+    # The command prints the same facts, so they are written in one place only.
+    text = subprocess.run(["phobos", "about"], capture_output=True, text=True, check=True).stdout
+    title, _, body = text.partition("\n")
+    name, _, version = title.partition(" ")
+
+    window = Gtk.AboutDialog(program_name=name, version=version, comments=body.strip(),
+                             website="https://github.com/AutoPhobos/PhobOS",
+                             website_label="Source code and help")
+    window.set_logo(GdkPixbuf.Pixbuf.new_from_file_at_size(LOGO, 128, 128))
+    window.set_license_type(Gtk.License.GPL_3_0)
+    window.set_icon_name("phobos-logo")
+    window.run()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,18 @@
+{
+  "void":      "#0B0807",
+  "basalt":    "#15100E",
+  "regolith":  "#231A16",
+  "crater":    "#3B2A23",
+  "ash":       "#6E5A50",
+  "rust_deep": "#7A2C15",
+  "rust":      "#B4431F",
+  "ember":     "#DB6B35",
+  "dust":      "#F0A06A",
+  "haze":      "#F7CDA9",
+  "sand":      "#F1E6DE",
+  "muted":     "#B8A398",
+  "ok":        "#9DB36B",
+  "warn":      "#E3B04B",
+  "danger":    "#E8604F",
+  "info":      "#7FA6B8"
+}

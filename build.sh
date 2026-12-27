@@ -16,7 +16,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 
 IMAGE="${PHOBOS_BUILDER_IMAGE:-debian:trixie-slim}"
 MIRROR="${PHOBOS_MIRROR:-http://deb.debian.org/debian}"
-SECURITY="${PHOBOS_SECURITY_MIRROR:-http://security.debian.org/debian-security}"
+SECURITY="${PHOBOS_SECURITY_MIRROR:-http://deb.debian.org/debian-security}"
 STAGE="${PHOBOS_STAGE:-full}"
 
 command -v docker >/dev/null || { echo "Docker is required to build PhobOS." >&2; exit 1; }
