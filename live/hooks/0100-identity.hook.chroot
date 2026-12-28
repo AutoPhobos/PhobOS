@@ -4,7 +4,7 @@
 set -e
 VERSION="$(cat /usr/share/phobos/version)"
 
-dpkg-divert --quiet --local --rename --add /usr/lib/os-release
+dpkg-divert --quiet --local --no-rename --add /usr/lib/os-release
 cat > /usr/lib/os-release <<EOF
 PRETTY_NAME="PhobOS™ $VERSION (based on Debian 13)"
 NAME="PhobOS"

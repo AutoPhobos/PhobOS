@@ -33,6 +33,7 @@ for tool in $(python3 -I /src/tools/toolslib.py names release); do
         rm -f "/tmp/$tool.download"
     )
 done
+mkdir -p "$INC/var/cache"
 rsync -a --delete /work/downloads/ "$INC/var/cache/phobos-downloads/"
 
 # Settings for the build only. They never become part of the image.

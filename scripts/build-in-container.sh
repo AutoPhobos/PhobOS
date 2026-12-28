@@ -82,8 +82,9 @@ cp -r /src/branding/grub/phobos "$BOOT/grub-pc/"
 bash /src/scripts/grub-fonts.sh "$BOOT/grub-pc/phobos"
 cp /src/branding/isolinux/splash.png /src/branding/isolinux/stdmenu.cfg "$BOOT/syslinux_common/"
 
-# Hooks run in name order inside the new system. 0xxx is the base system.
-cp /src/live/hooks/0*.hook.chroot config/hooks/normal/
+# Hooks run in name order inside the new system: 0xxx is the base system, 1xxx
+# belongs to the full stage, 9xxx cleans up.
+cp /src/live/hooks/0*.hook.chroot /src/live/hooks/9*.hook.chroot config/hooks/normal/
 if [ "$STAGE" = full ]; then
     cp /src/live/package-lists/*.list.chroot config/package-lists/
     cp /src/live/hooks/*.hook.chroot config/hooks/normal/

@@ -136,6 +136,18 @@ class VM:
         for char in text:
             self.press(*keys_for(char), hold=40)
 
+    def click(self, x, y, width=1280, height=800):
+        """Click at a point, given in pixels of a screen of width x height."""
+        # QEMU counts both directions from 0 to 32767, whatever the resolution.
+        position = [{"type": "abs", "data": {"axis": "x", "value": x * 32767 // width}},
+                    {"type": "abs", "data": {"axis": "y", "value": y * 32767 // height}}]
+        self.command("input-send-event", events=position)
+        time.sleep(0.3)
+        for down in (True, False):
+            self.command("input-send-event",
+                         events=[{"type": "btn", "data": {"button": "left", "down": down}}])
+            time.sleep(0.15)
+
     def serial(self):
         return self.serial_log.read_text(errors="replace")
 
@@ -179,6 +191,7 @@ class VM:
                 self.type(login[1] + "\n")
             if self.wait_serial(marker, 15):
                 return True
+            self.screenshot("waiting")  # shows what went wrong if nothing answers
         return False
 
 
