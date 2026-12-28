@@ -8,7 +8,7 @@ firmware-linux firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm8
 firmware-intel-graphics firmware-mediatek firmware-sof-signed intel-microcode amd64-microcode
 pciutils usbutils lshw dmidecode
 # Desktop
-xserver-xorg xserver-xorg-video-all xserver-xorg-input-all
+xserver-xorg x11-xserver-utils xserver-xorg-video-all xserver-xorg-input-all
 xfce4 xfce4-terminal xfce4-whiskermenu-plugin xfce4-notifyd xfce4-screenshooter
 xfce4-power-manager xfce4-pulseaudio-plugin mousepad ristretto thunar-archive-plugin xarchiver
 lightdm lightdm-gtk-greeter light-locker
@@ -19,7 +19,7 @@ gnome-themes-extra papirus-icon-theme
 fonts-dejavu fonts-noto-core fonts-noto-color-emoji fonts-jetbrains-mono
 firefox-esr
 # Base tools
-sudo ca-certificates zstd curl wget git vim nano less htop tmux tree file unzip zip p7zip-full
+sudo libnss-myhostname util-linux-extra ca-certificates zstd curl wget git vim nano less htop tmux tree file unzip zip p7zip-full
 bash-completion man-db locales console-setup keyboard-configuration
 python3 python3-venv python3-tk
 # Protection

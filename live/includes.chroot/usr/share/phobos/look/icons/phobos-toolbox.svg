@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Original artwork, GPL-3.0-or-later: a target on the rim of a crater. -->
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DB6B35"/><stop offset="1" stop-color="#8E331A"/></linearGradient></defs>
+<path fill="url(#a)" d="M32 4 56 12v18c0 15-10 25-24 30C18 55 8 45 8 30V12z"/>
+<path fill="#0B0807" fill-opacity=".22" d="M32 4v56C18 55 8 45 8 30V12z"/>
+<circle cx="32" cy="29" r="12" fill="#0B0807"/>
+<circle cx="32" cy="29" r="12" fill="none" stroke="#F7CDA9" stroke-width="3"/>
+<path stroke="#F7CDA9" stroke-width="3" stroke-linecap="round" d="M32 13v8M32 37v8M16 29h8M40 29h8"/>
+<circle cx="32" cy="29" r="3" fill="#F0A06A"/>
+</svg>

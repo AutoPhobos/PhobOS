@@ -1,0 +1,25 @@
+/* Flat, round controls for Qt 6 programs, like those of the GTK theme */
+QPushButton, QToolButton[popupMode="1"] { background: #231A16; border: 1px solid #3B2A23; border-radius: 6px; padding: 5px 12px; }
+QPushButton:hover { background: #3B2A23; }
+QPushButton:pressed, QPushButton:checked { background: #7A2C15; border-color: #B4431F; }
+QPushButton:default { background: #B4431F; border-color: #B4431F; color: #FFFFFF; }
+QPushButton:disabled { background: #15100E; color: #8C776C; }
+QLineEdit { background: #0B0807; border: 1px solid #3B2A23; border-radius: 6px; padding: 1px 6px; selection-background-color: #7A2C15; }
+QLineEdit:focus { border-color: #DB6B35; }
+QMenu { background: #1C1411; border: 1px solid #3B2A23; padding: 5px; }
+QMenu::item { padding: 5px 24px 5px 10px; border-radius: 5px; }
+QMenu::item:selected { background: #3B2A23; }
+QMenu::separator { height: 1px; background: #3B2A23; margin: 5px 4px; }
+QMenuBar { background: #15100E; }
+QMenuBar::item { padding: 5px 9px; background: transparent; color: #B8A398; }
+QMenuBar::item:selected { background: #231A16; color: #F1E6DE; border-radius: 5px; }
+QToolTip { background: #231A16; color: #F1E6DE; border: 1px solid #3B2A23; padding: 4px; }
+QHeaderView::section { background: #0B0807; color: #B8A398; border: none; border-bottom: 1px solid #231A16; padding: 4px 8px; }
+QScrollBar:vertical { background: transparent; width: 12px; }
+QScrollBar:horizontal { background: transparent; height: 12px; }
+QScrollBar::handle { background: #6E5A50; border-radius: 3px; margin: 3px; min-height: 28px; min-width: 28px; }
+QScrollBar::handle:hover { background: #B8A398; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+QTabBar::tab { background: transparent; color: #B8A398; padding: 6px 14px; border-bottom: 2px solid transparent; }
+QTabBar::tab:selected { color: #F1E6DE; border-bottom-color: #DB6B35; }

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Start
+Comment=Programs, search and power (Super)
+Exec=xfce4-popup-whiskermenu
+Icon=phobos-logo
+NoDisplay=true

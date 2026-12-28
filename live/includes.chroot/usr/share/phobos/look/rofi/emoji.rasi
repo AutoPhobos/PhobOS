@@ -1,0 +1,8 @@
+/* Super+period: type a word, press Enter, and the character is typed. */
+@import "base.rasi"
+window { location: south east; anchor: south east; x-offset: -12px; y-offset: -60px; width: 420px; }
+mainbox { children: [ inputbar, listview ]; }
+entry { placeholder: "Search emoji and symbols"; }
+listview { lines: 9; }
+element { padding: 6px 10px; }
+element-text { font: "Inter 12"; }

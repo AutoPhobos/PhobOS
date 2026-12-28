@@ -1,0 +1,7 @@
+/* Super+X: settings and terminals in one list, above the Start button. */
+@import "base.rasi"
+window { location: south; anchor: south; x-offset: -160px; y-offset: -60px; width: 300px; }
+mainbox { padding: 8px; children: [ listview ]; }
+listview { lines: 11; }
+element { padding: 7px 10px; }
+element-icon { size: 20px; }

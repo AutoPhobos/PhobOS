@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Colours of the text editor (Mousepad); installed by 1700-look. -->
+<style-scheme id="phobos" name="PhobOS" version="1.0">
+  <author>PhobOS</author>
+  <description>Near-black, rust and dusty orange</description>
+  <style name="text" foreground="#F1E6DE" background="#0B0807"/>
+  <style name="selection" foreground="#F1E6DE" background="#7A2C15"/>
+  <style name="selection-unfocused" foreground="#F1E6DE" background="#3B2A23"/>
+  <style name="cursor" foreground="#F0A06A"/>
+  <style name="current-line" background="#15100E"/>
+  <style name="current-line-number" foreground="#F0A06A" background="#15100E"/>
+  <style name="line-numbers" foreground="#8A756B" background="#0B0807"/>
+  <style name="bracket-match" foreground="#0B0807" background="#F0A06A"/>
+  <style name="search-match" foreground="#0B0807" background="#E3B04B"/>
+  <style name="def:comment" foreground="#9A857B" italic="true"/>
+  <style name="def:string" foreground="#9DB36B"/>
+  <style name="def:special-char" foreground="#E3B04B"/>
+  <style name="def:keyword" foreground="#DB6B35" bold="true"/>
+  <style name="def:statement" foreground="#DB6B35" bold="true"/>
+  <style name="def:type" foreground="#E3B04B"/>
+  <style name="def:function" foreground="#F0A06A"/>
+  <style name="def:identifier" foreground="#F7CDA9"/>
+  <style name="def:constant" foreground="#7FA6B8"/>
+  <style name="def:number" foreground="#7FA6B8"/>
+  <style name="def:boolean" foreground="#7FA6B8"/>
+  <style name="def:preprocessor" foreground="#7FA6B8"/>
+  <style name="def:heading" foreground="#F0A06A" bold="true"/>
+  <style name="def:link-text" foreground="#7FA6B8" underline="low"/>
+  <style name="def:error" foreground="#E8604F" underline="error"/>
+</style-scheme>

@@ -1,0 +1,7 @@
+/* Super+R: a small box above the taskbar, at the left. */
+@import "base.rasi"
+window { location: south west; anchor: south west; x-offset: 12px; y-offset: -60px; width: 440px; }
+mainbox { children: [ inputbar, listview ]; }
+entry { placeholder: "Name of a program or command"; }
+listview { lines: 6; }
+element-text { font: "JetBrains Mono 10"; }

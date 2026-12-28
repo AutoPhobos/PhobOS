@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<!-- Original artwork, GPL-3.0-or-later. -->
+<g fill="#bebebe" fill-rule="evenodd">
+<path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.500a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11z"/>
+<path d="M8 1C5.800 1 4.500 4 4.500 8s1.300 7 3.500 7 3.500-3 3.500-7S10.200 1 8 1zm0 1.500c1 0 2 2.200 2 5.500s-1 5.500-2 5.500-2-2.200-2-5.500 1-5.500 2-5.500z"/>
+<path d="M1.500 7.250h13v1.500h-13z"/>
+</g>
+</svg>

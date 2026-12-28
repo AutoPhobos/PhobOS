@@ -1,0 +1,9 @@
+/* Ctrl+Alt+Del and the power button of the Start menu. */
+@import "base.rasi"
+window { width: 700px; }
+mainbox { padding: 24px; spacing: 20px; children: [ prompt, listview ]; }
+prompt { font: "Inter Semi-Bold 13"; text-color: @text; horizontal-align: 0.5; }
+listview { columns: 5; lines: 1; spacing: 10px; flow: horizontal; }
+element { orientation: vertical; padding: 20px 8px 16px; spacing: 12px; border-radius: 10px; background-color: #231A16B0; }
+element-icon { size: 40px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; }

@@ -1,7 +1,14 @@
 #!/bin/sh
-# Puts the installer on the desktop of the live system. Does nothing on an
+# Prepares the desktop of the live system and puts the installer on it. Does nothing on an
 # installed system, where the installer has been removed.
 grep -q boot=live /proc/cmdline || exit 0
+
+# Never lock the live system: nobody has chosen a password for it, and an
+# installation can take longer than the usual idle time.
+xset s off -dpms
+xfconf-query -c xfce4-power-manager -n -t bool -s true \
+    -p /xfce4-power-manager/presentation-mode
+
 desktop=$(xdg-user-dir DESKTOP)
 mkdir -p "$desktop"
 icon="$desktop/phobos-install.desktop"

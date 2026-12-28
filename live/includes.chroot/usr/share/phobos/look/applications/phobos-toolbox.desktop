@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Security tools
+GenericName=PhobOS™ toolbox
+Comment=All security and AI security tools, with search
+Exec=/usr/lib/phobos/menu toolbox
+Icon=phobos-toolbox
+Categories=System;Security;
+Keywords=security;hacking;pentest;ai;tools;

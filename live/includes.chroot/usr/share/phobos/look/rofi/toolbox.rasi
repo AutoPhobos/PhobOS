@@ -1,0 +1,8 @@
+/* The security tools with one line about each. */
+@import "base.rasi"
+window { width: 860px; }
+mainbox { children: [ inputbar, listview ]; }
+entry { placeholder: "Search the PhobOS™ tools by name or purpose"; }
+listview { lines: 12; }
+element { padding: 7px 10px; }
+element-icon { size: 22px; }

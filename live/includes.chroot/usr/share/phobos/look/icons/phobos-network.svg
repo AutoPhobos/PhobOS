@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Original artwork, GPL-3.0-or-later. Icon of a tool category. -->
+<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CF5E32"/><stop offset="1" stop-color="#7E2E16"/></linearGradient></defs>
+<rect x="4" y="4" width="56" height="56" rx="14" fill="url(#a)"/>
+<g fill="none" stroke="#FBEDE2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 22v9M32 31 20 41M32 31l12 10"/><circle cx="32" cy="18" r="4.5"/><circle cx="18" cy="44" r="4.5"/><circle cx="46" cy="44" r="4.5"/></g>
+</svg>

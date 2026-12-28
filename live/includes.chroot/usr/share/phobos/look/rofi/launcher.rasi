@@ -1,0 +1,5 @@
+/* Alt+Space: find a program, a window or a command. */
+@import "base.rasi"
+window { location: center; anchor: north; y-offset: -260px; }
+mainbox { children: [ inputbar, listview, mode-switcher ]; }
+entry { placeholder: "Search programs, windows and commands"; }

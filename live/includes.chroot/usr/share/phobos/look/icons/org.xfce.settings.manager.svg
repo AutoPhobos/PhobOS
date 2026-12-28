@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Original artwork, GPL-3.0-or-later. Icon of the settings. -->
+<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C766A"/><stop offset="1" stop-color="#4A362D"/></linearGradient></defs>
+<rect x="4" y="4" width="56" height="56" rx="14" fill="url(#a)"/>
+<path fill="#FBEDE2" stroke="#FBEDE2" stroke-width="2" stroke-linejoin="round" fill-rule="evenodd" d="M28.7 17.9L29.4 13.2L34.6 13.2L35.3 17.9L39.7 19.7L43.4 16.8L47.2 20.6L44.3 24.3L46.1 28.7L50.8 29.4L50.8 34.6L46.1 35.3L44.3 39.7L47.2 43.4L43.4 47.2L39.7 44.3L35.3 46.1L34.6 50.8L29.4 50.8L28.7 46.1L24.3 44.3L20.6 47.2L16.8 43.4L19.7 39.7L17.9 35.3L13.2 34.6L13.2 29.4L17.9 28.7L19.7 24.3L16.8 20.6L20.6 16.8L24.3 19.7zM32 25a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/>
+</svg>

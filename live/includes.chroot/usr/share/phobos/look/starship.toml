@@ -1,0 +1,90 @@
+# Prompt for zsh and bash. Uses only characters that JetBrains Mono has, so it
+# needs no patched fonts. ~/.config/starship.toml replaces this file.
+add_newline = true
+command_timeout = 400
+palette = "phobos"
+format = """
+[╭─](ash)$username$hostname$directory$git_branch$git_status$python$nodejs$rust$golang$fill$cmd_duration$jobs$status
+[╰─](ash)$character"""
+
+[palettes.phobos]
+ash = "#8C766A"
+ember = "#DB6B35"
+dust = "#F0A06A"
+sand = "#F1E6DE"
+muted = "#B8A398"
+ok = "#9DB36B"
+warn = "#E3B04B"
+danger = "#E8604F"
+info = "#7FA6B8"
+
+[username]
+show_always = true
+style_user = "bold ember"
+style_root = "bold danger"
+format = "[ $user]($style)"
+
+[hostname]
+ssh_only = false
+format = "[@$hostname]($style)"
+style = "muted"
+
+[directory]
+style = "bold dust"
+format = "[ in ](ash)[$path]($style)[$read_only](danger)"
+truncation_length = 4
+truncate_to_repo = false
+read_only = " read-only"
+
+[git_branch]
+symbol = ""
+format = "[ on ](ash)[$branch]($style)"
+style = "info"
+
+[git_status]
+style = "warn"
+format = "([ $all_status$ahead_behind]($style))"
+ahead = "↑$count"
+behind = "↓$count"
+diverged = "↑$ahead_count↓$behind_count"
+
+[python]
+format = "[ via ](ash)[python $version(\\($virtualenv\\))]($style)"
+style = "ok"
+detect_files = ["requirements.txt", "pyproject.toml"]
+detect_extensions = []
+
+[nodejs]
+format = "[ via ](ash)[node $version]($style)"
+style = "ok"
+
+[rust]
+format = "[ via ](ash)[rust $version]($style)"
+style = "ok"
+
+[golang]
+format = "[ via ](ash)[go $version]($style)"
+style = "ok"
+
+[fill]
+symbol = " "
+
+[cmd_duration]
+min_time = 2000
+format = "[$duration ]($style)"
+style = "muted"
+
+[jobs]
+symbol = "jobs "
+style = "info"
+format = "[$symbol$number ]($style)"
+
+[status]
+disabled = false
+format = "[exit $status ]($style)"
+style = "danger"
+
+[character]
+success_symbol = "[❯](bold ember)"
+error_symbol = "[❯](bold danger)"
+vimcmd_symbol = "[❮](bold ok)"

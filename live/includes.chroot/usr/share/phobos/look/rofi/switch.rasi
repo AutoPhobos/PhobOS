@@ -1,0 +1,6 @@
+/* Alt+Tab: the same pictures in one row, without a search field. */
+@import "windows.rasi"
+window { width: 64%; }
+mainbox { padding: 16px; children: [ listview ]; }
+listview { columns: 4; lines: 1; }
+element-icon { size: 170px; }

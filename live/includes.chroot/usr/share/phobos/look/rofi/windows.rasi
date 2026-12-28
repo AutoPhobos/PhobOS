@@ -1,0 +1,10 @@
+/* Super+Tab: all open windows as pictures. */
+@import "base.rasi"
+window { width: 80%; }
+mainbox { padding: 24px; children: [ inputbar, listview ]; }
+inputbar { margin: 0 25%; }
+entry { placeholder: "Search open windows"; horizontal-align: 0; }
+listview { columns: 3; lines: 2; fixed-height: false; dynamic: true; spacing: 12px; flow: horizontal; }
+element { orientation: vertical; padding: 12px; spacing: 10px; border-radius: 10px; children: [ element-icon, element-text ]; }
+element-icon { size: 220px; horizontal-align: 0.5; }
+element-text { horizontal-align: 0.5; }

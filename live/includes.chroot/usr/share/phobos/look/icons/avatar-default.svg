@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Original artwork, GPL-3.0-or-later. Stands in for a missing user picture. -->
+<defs><clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath></defs>
+<g clip-path="url(#c)"><path fill="#7A2C15" d="M0 0h64v64H0z"/><circle cx="32" cy="25" r="11" fill="#F7CDA9"/><path fill="#F7CDA9" d="M10 64c0-16 9-24 22-24s22 8 22 24z"/></g>
+</svg>

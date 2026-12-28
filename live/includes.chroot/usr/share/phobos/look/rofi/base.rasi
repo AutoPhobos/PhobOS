@@ -1,0 +1,59 @@
+/* Shared look of all rofi menus. /usr/lib/phobos/menu makes "surface" more
+   see-through where picom blurs what is behind it. */
+configuration {
+    font: "Inter 11";
+    drun-display-format: "{name}";
+    display-drun: "Apps";
+    display-window: "Windows";
+    display-run: "Run";
+    icon-theme: "phobos";
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    kb-cancel: "Escape,Control+c";
+    drun { parse-user: true; parse-system: true; }
+}
+* {
+    surface: #15100EF7;
+    field: #0B0807C0;
+    line: #3B2A23;
+    text: #F1E6DE;
+    quiet: #B8A398;
+    pick: #7A2C15;
+    ember: #DB6B35;
+    background-color: transparent;
+    text-color: @text;
+    border-color: @line;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+window {
+    transparency: "real";
+    background-color: @surface;
+    border: 1px;
+    border-radius: 12px;
+    width: 620px;
+}
+mainbox { padding: 16px; spacing: 12px; }
+inputbar {
+    background-color: @field;
+    border: 1px;
+    border-radius: 8px;
+    padding: 11px 14px;
+    spacing: 10px;
+    children: [ entry ];
+}
+entry { placeholder-color: @quiet; placeholder: "Search"; cursor: text; cursor-color: #F0A06A; }
+prompt { text-color: @quiet; }
+message { padding: 4px 8px; }
+textbox { text-color: @quiet; }
+listview { lines: 8; columns: 1; spacing: 2px; scrollbar: false; fixed-height: false; dynamic: true; }
+element { padding: 8px 10px; spacing: 12px; border-radius: 7px; cursor: pointer; }
+element selected.normal, element selected.active, element selected.urgent { background-color: @pick; }
+element-text { vertical-align: 0.5; text-color: inherit; highlight: bold #F0A06A; cursor: inherit; }
+element-icon { size: 26px; cursor: inherit; }
+element normal.active, element alternate.active { text-color: #F0A06A; }
+mode-switcher { spacing: 6px; }
+button { padding: 6px 12px; border-radius: 7px; text-color: @quiet; cursor: pointer; }
+button selected { background-color: #3B2A23; text-color: @text; }
+error-message { padding: 16px; }
