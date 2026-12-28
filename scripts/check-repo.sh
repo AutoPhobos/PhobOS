@@ -37,6 +37,8 @@ done
 extra=$(printf '%s\n' "${files[@]}" | grep -i '\.md$' | grep -vxE 'README\.md|STATUS\.md')
 [ -n "$extra" ] && fail "extra Markdown files: $extra"
 
+python3 scripts/license_table.py --check || fail "license table"
+
 if command -v shellcheck >/dev/null; then
     for f in "${files[@]}"; do
         case "$f" in *.sh|*.hook.chroot) shellcheck -x "$f" || fail "shellcheck: $f" ;; esac

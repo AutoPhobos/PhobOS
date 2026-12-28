@@ -76,7 +76,8 @@ install -Dm644 /src/VERSION "$INC/usr/share/phobos/version"
 
 # Boot menus of the ISO: our files are merged over live-build's templates.
 BOOT=config/bootloaders
-cp -r /src/live/bootloaders "$BOOT"
+mkdir -p "$BOOT"
+cp -r /src/live/bootloaders/. "$BOOT/"
 cp -r /src/branding/grub/phobos "$BOOT/grub-pc/"
 bash /src/scripts/grub-fonts.sh "$BOOT/grub-pc/phobos"
 cp /src/branding/isolinux/splash.png /src/branding/isolinux/stdmenu.cfg "$BOOT/syslinux_common/"

@@ -95,7 +95,7 @@ OLLAMA_START_TIMEOUT = 20
 
 # Download sizes as listed in the ollama library. Both models have the
 # Apache-2.0 license.
-GPU_MODEL = {"name": "qwen3:4b", "size_gb": 2.6, "license": "Apache-2.0",
+GPU_MODEL = {"name": "qwen3:4b", "size_gb": 2.5, "license": "Apache-2.0",
              "reason": "fits a graphics card with 4 GB"}
 CPU_MODEL = {"name": "qwen2.5:1.5b", "size_gb": 1.0, "license": "Apache-2.0",
              "reason": "small enough to run on the processor"}
