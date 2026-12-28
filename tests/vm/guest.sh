@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs as root inside the virtual machine. The test harness puts it on a small
 # extra disk and types the command that starts it. Results go to that disk.
-# Usage: guest.sh base|full|installed
+# Usage: guest.sh base|full|installed [secure]
+# secure: Secure Boot must be on and the disk encrypted
 exec 2>&1
 out=/mnt/results
 mkdir -p "$out"
@@ -54,6 +55,8 @@ no_build_traces() {
 }
 sources_are_debian() { grep -rhE '^(deb |URIs:)' /etc/apt/sources.list /etc/apt/sources.list.d/ | tee /dev/stderr | grep -qE 'deb\.debian\.org'; }
 promptfoo_blocked()  { getent hosts r.promptfoo.app | tee /dev/stderr | grep -qE '^(0\.0\.0\.0|::) '; }
+secure_boot_on()     { dmesg | grep -i 'secure boot enabled'; }
+disk_encrypted()     { lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS; findmnt -no SOURCE / | grep /dev/mapper/; swapon --show; }
 tools_installed()    { python3 -c 'import json; d=json.load(open("/usr/share/phobos/install-results.json")); print(d["failed"]); raise SystemExit(bool(d["failed"]))'; }
 # Every place where the name can be seen in menus and dialogs.
 spelling_correct() {
@@ -106,6 +109,10 @@ if [ "${1:-base}" = installed ]; then
     check phobos_doctor as_user "phobos doctor"
     check tools_installed tools_installed
     check promptfoo_blocked promptfoo_blocked
+    if [ "${2:-}" = secure ]; then
+        check secure_boot_on secure_boot_on
+        check disk_encrypted disk_encrypted
+    fi
 fi
 echo ']}' >> "$out/checks.json"
 systemd-analyze > "$out/boot-time.txt"

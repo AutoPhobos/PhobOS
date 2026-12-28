@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Install PhobOS to a virtual disk, then boot that disk without the ISO.
 
-Used by test_iso.py. Both firmware types run side by side.
+Used by test_iso.py. "secure" is UEFI with Secure Boot and an encrypted disk.
+Two machines run side by side.
 """
 
 import json
@@ -19,12 +20,12 @@ LOGIN = ("testu", "Mars-Orbit-77")  # exists only on the throwaway virtual disk
 MOUNT = "sudo mount /dev/disk/by-id/virtio-phobosshare /mnt"
 
 
-def install(vm, slow):
+def install(vm, slow, encrypt):
     """Run the installer and take a picture whenever the script asks for one."""
     time.sleep(40)  # keys pressed in the boot menu would stop its countdown
     if not vm.wait_console(300 * slow):
         return False
-    vm.type(f"{MOUNT}; bash /mnt/install.sh {LOGIN[1]}\n")
+    vm.type(f"{MOUNT}; bash /mnt/install.sh {LOGIN[1]}{' encrypt' if encrypt else ''}\n")
     time.sleep(3)
     vm.press("ctrl", "alt", "f7")
     seen = 0
@@ -48,10 +49,16 @@ def install(vm, slow):
     return False
 
 
-def boot_installed(vm, slow):
+def boot_installed(vm, slow, encrypt):
     """Log in on the login screen and on a console, then run the checks."""
-    time.sleep(12)
-    vm.screenshot("installed-1-boot-menu")
+    if encrypt:
+        time.sleep(20)
+        vm.screenshot("installed-0-passphrase")
+        vm.type(LOGIN[1] + "\n")
+    # The menu stays for five seconds; when it appears depends on the firmware.
+    for number in range(1, 6):
+        time.sleep(3)
+        vm.screenshot(f"installed-1-boot-menu-{number}")
     time.sleep(25 if vm.kvm else 45)
     vm.screenshot("installed-2-splash")
     if not vm.wait_console(200 * slow, login=LOGIN):
@@ -64,30 +71,34 @@ def boot_installed(vm, slow):
     vm.screenshot("installed-4-desktop")
     vm.press("ctrl", "alt", "f2")
     time.sleep(4)
-    vm.type(f"{MOUNT}; sudo bash /mnt/guest.sh installed\n")
+    vm.type(f"{MOUNT}; sudo bash /mnt/guest.sh installed{' secure' if encrypt else ''}\n")
     return vm.wait_serial("PHOBOS-TEST-DONE", 300 * slow)
 
 
-def one_firmware(firmware, iso, results):
-    folder = results / f"install-{firmware}"
+def one_variant(variant, iso, results):
+    secure = variant == "secure"
+    firmware = "uefi" if secure else variant
+    folder = results / f"install-{variant}"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     disk = folder / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "40G"], check=True)
     share = make_share(folder / "share.img", [VM_SCRIPTS / "guest.sh", VM_SCRIPTS / "install.sh"])
-    summary = {"firmware": firmware, "installed": False, "booted": False, "checks": [], "ok": False}
+    summary = {"firmware": variant, "installed": False, "booted": False, "checks": [], "ok": False}
 
     started = time.time()
-    with VM(folder, firmware=firmware, iso=iso, disk=disk, share=share, cpus=2) as vm:
+    with VM(folder, firmware=firmware, iso=iso, disk=disk, share=share, cpus=2,
+            secure_boot=secure) as vm:
         slow = 1 if vm.kvm else 6
-        summary["installed"] = install(vm, slow)
+        summary["installed"] = install(vm, slow, secure)
         summary["install_minutes"] = round((time.time() - started) / 60)
         if not summary["installed"]:
             vm.screenshot("install-problem")
     if summary["installed"]:
         shutil.copy(folder / "serial.log", folder / "serial-install.log")
-        with VM(folder, firmware=firmware, disk=disk, share=share, cpus=2) as vm:
-            finished = boot_installed(vm, slow)
+        with VM(folder, firmware=firmware, disk=disk, share=share, cpus=2,
+                secure_boot=secure) as vm:
+            finished = boot_installed(vm, slow, secure)
             vm.screenshot("installed-5-end")
             summary["booted"] = finished
             time.sleep(5)
@@ -101,6 +112,6 @@ def one_firmware(firmware, iso, results):
     return summary
 
 
-def install_test(iso, results):
+def install_test(iso, results, variants=("uefi", "bios", "secure")):
     with ThreadPoolExecutor(2) as pool:
-        return list(pool.map(lambda f: one_firmware(f, iso, results), ["uefi", "bios"]))
+        return list(pool.map(lambda variant: one_variant(variant, iso, results), variants))

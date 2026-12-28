@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs as the live user inside the virtual machine and installs PhobOS with the
 # real installer window, using the mouse and keyboard the way a person would.
-# Usage: install.sh PASSWORD-FOR-THE-NEW-USER
+# Usage: install.sh PASSWORD-FOR-THE-NEW-USER [encrypt]
+# With encrypt, the same password protects the disk.
 password=$1
 export DISPLAY=:0 XAUTHORITY="$HOME/.Xauthority"
 say() { echo "$*" | sudo tee /dev/ttyS0 >/dev/null; }
@@ -36,6 +37,14 @@ next # welcome -> location
 next # location -> keyboard
 next # keyboard -> partitions
 click 206 73 # erase disk
+if [ "${2:-}" = encrypt ]; then
+    click 206 433 # encrypt system; two password fields appear next to it
+    for _ in 1 2; do
+        xdotool key Tab; sleep 1
+        xdotool type --delay 80 "$password"; sleep 1
+    done
+    sleep 5
+fi
 say "PHOBOS-SHOT partitions"; sleep 5
 next
 click 300 53 # full name; the login name and computer name fill in by themselves

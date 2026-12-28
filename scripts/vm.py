@@ -16,6 +16,9 @@ from pathlib import Path
 
 OVMF_CODE = Path("/usr/share/OVMF/OVMF_CODE_4M.fd")
 OVMF_VARS = Path("/usr/share/OVMF/OVMF_VARS_4M.fd")
+# These start only signed boot loaders, like most computers in the shops.
+SECURE_CODE = Path("/usr/share/OVMF/OVMF_CODE_4M.ms.fd")
+SECURE_VARS = Path("/usr/share/OVMF/OVMF_VARS_4M.ms.fd")
 
 # QEMU names keys by their position on a US keyboard.
 PLAIN = {" ": "spc", "-": "minus", "=": "equal", "[": "bracket_left", "]": "bracket_right",
@@ -42,7 +45,7 @@ class VM:
     """One running virtual machine. Use it in a `with` block so it always stops."""
 
     def __init__(self, folder, firmware="bios", iso=None, disk=None, share=None,
-                 memory=4096, cpus=4, network=True):
+                 memory=4096, cpus=4, network=True, secure_boot=False):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.serial_log = self.folder / "serial.log"
@@ -56,7 +59,7 @@ class VM:
         accel = ["-accel", "kvm", "-cpu", "host"] if self.kvm else \
                 ["-accel", "tcg,thread=multi,tb-size=1024", "-cpu", "max"]
 
-        cmd = ["qemu-system-x86_64", "-machine", "q35", *accel,
+        cmd = ["qemu-system-x86_64", "-machine", "q35,smm=on" if secure_boot else "q35", *accel,
                "-m", str(memory), "-smp", str(cpus),
                "-display", "none", "-device", "VGA,xres=1280,yres=800,edid=on",
                "-serial", f"file:{self.serial_log}",
@@ -71,8 +74,11 @@ class VM:
             # UEFI saves its settings, so each machine gets its own copy.
             variables = self.folder / "uefi-vars.fd"
             if not variables.exists():
-                shutil.copy(OVMF_VARS, variables)
-            cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+                shutil.copy(SECURE_VARS if secure_boot else OVMF_VARS, variables)
+            if secure_boot:
+                cmd += ["-global", "driver=cfi.pflash01,property=secure,value=on"]
+            code = SECURE_CODE if secure_boot else OVMF_CODE
+            cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={code}",
                     "-drive", f"if=pflash,format=raw,file={variables}"]
         if disk:
             cmd += ["-drive", f"file={disk},if=none,id=main,format=qcow2,cache=unsafe",
