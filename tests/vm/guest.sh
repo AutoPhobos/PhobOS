@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs as root inside the virtual machine. The test harness puts it on a small
 # extra disk and types the command that starts it. Results go to that disk.
-# Usage: guest.sh base|full
+# Usage: guest.sh base|full|installed
 exec 2>&1
 out=/mnt/results
 mkdir -p "$out"
@@ -21,6 +21,12 @@ check() {
 }
 
 desktop_running()  { pgrep -x xfce4-panel && pgrep -x xfdesktop; }
+# A failed panel plugin or a crashed part of the look shows up as a dialog or a gap.
+look_complete() {
+    for p in picom conky xcape; do pgrep -x "$p" || { echo "$p is not running"; return 1; }; done
+    display=$(as_user "DISPLAY=:0 XAUTHORITY=\$HOME/.Xauthority wmctrl -l"); echo "$display"
+    ! echo "$display" | grep -qi 'failure\|error'
+}
 firewall_on()      { ufw status | grep -q 'Status: active'; }
 firewall_drops()   { nft list ruleset | grep -qi 'hook input.*policy drop'; }
 no_ssh_server()    { ! command -v sshd && ! ss -ltn | grep -q ':22 '; }
@@ -55,6 +61,7 @@ spelling_correct() {
 
 for _ in $(seq 60); do desktop_running >/dev/null && break; sleep 5; done
 check desktop_running desktop_running
+sleep 15; check look_complete look_complete
 check firewall_on firewall_on
 check firewall_drops_input firewall_drops
 check no_ssh_server no_ssh_server
@@ -91,6 +98,11 @@ if [ "${1:-base}" = full ]; then
     check scan as_user "phobos scan http://127.0.0.1:8666 --yes-i-am-authorized --scanner builtin --output /tmp/scan"
     cp -r /tmp/scan "$out/scan"
     check lab_down as_user "phobos lab down"
+fi
+if [ "${1:-base}" = installed ]; then
+    check phobos_doctor as_user "phobos doctor"
+    check tools_installed tools_installed
+    check promptfoo_blocked promptfoo_blocked
 fi
 echo ']}' >> "$out/checks.json"
 systemd-analyze > "$out/boot-time.txt"
