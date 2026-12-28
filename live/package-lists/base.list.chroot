@@ -4,7 +4,7 @@ grub-efi-amd64-bin grub-pc-bin grub2-common
 plymouth plymouth-label
 # Hardware
 firmware-linux firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211
-firmware-sof-signed intel-microcode amd64-microcode
+firmware-intel-graphics firmware-mediatek firmware-sof-signed intel-microcode amd64-microcode
 pciutils usbutils lshw dmidecode
 # Desktop
 xserver-xorg xserver-xorg-video-all xserver-xorg-input-all
@@ -18,7 +18,7 @@ gnome-themes-extra papirus-icon-theme
 fonts-dejavu fonts-noto-core fonts-noto-color-emoji fonts-jetbrains-mono
 firefox-esr
 # Base tools
-sudo ca-certificates curl wget git vim nano less htop tmux tree file unzip zip p7zip-full
+sudo ca-certificates zstd curl wget git vim nano less htop tmux tree file unzip zip p7zip-full
 bash-completion man-db locales console-setup keyboard-configuration
 python3 python3-venv python3-tk
 # Protection

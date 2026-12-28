@@ -61,7 +61,7 @@ lb config noauto \
     --apt-recommends false --apt-indices false \
     --binary-images iso-hybrid --bootloaders "syslinux grub-efi" \
     --uefi-secure-boot auto --debian-installer none --memtest none \
-    --linux-flavours amd64 --firmware-chroot true \
+    --linux-flavours amd64 --firmware-chroot false \
     --chroot-squashfs-compression-type zstd --checksums sha256 \
     --image-name phobos-os \
     --iso-application "PhobOS" --iso-publisher "PhobOS" --iso-volume "PHOBOS_${VERSION//./_}" \
