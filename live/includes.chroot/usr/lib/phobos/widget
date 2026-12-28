@@ -27,9 +27,9 @@ events=
 trap 'kill $conky $events 2>/dev/null; rm -f "$run.pid"; exit 0' TERM INT HUP
 
 # The desktop has to be there first, or it would cover the widget.
-for _ in $(seq 50); do
-    pgrep -u "$UID" -x xfdesktop >/dev/null && break
-    sleep 0.2
+for _ in $(seq 120); do
+    wmctrl -lx 2>/dev/null | grep -qi xfdesktop && break
+    sleep 0.5
 done
 sleep 1
 

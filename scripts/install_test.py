@@ -21,6 +21,7 @@ MOUNT = "sudo mount /dev/disk/by-id/virtio-phobosshare /mnt"
 
 def install(vm, slow):
     """Run the installer and take a picture whenever the script asks for one."""
+    time.sleep(40)  # keys pressed in the boot menu would stop its countdown
     if not vm.wait_console(300 * slow):
         return False
     vm.type(f"{MOUNT}; bash /mnt/install.sh {LOGIN[1]}\n")

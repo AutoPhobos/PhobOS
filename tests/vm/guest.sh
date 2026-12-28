@@ -23,7 +23,10 @@ check() {
 desktop_running()  { pgrep -x xfce4-panel && pgrep -x xfdesktop; }
 # A failed panel plugin or a crashed part of the look shows up as a dialog or a gap.
 look_complete() {
-    for p in picom conky xcape; do pgrep -x "$p" || { echo "$p is not running"; return 1; }; done
+    for p in picom conky xcape; do
+        for _ in $(seq 24); do pgrep -x "$p" >/dev/null && break; sleep 5; done
+        pgrep -x "$p" || { echo "$p is not running"; return 1; }
+    done
     display=$(as_user "DISPLAY=:0 XAUTHORITY=\$HOME/.Xauthority wmctrl -l"); echo "$display"
     ! echo "$display" | grep -qi 'failure\|error'
 }

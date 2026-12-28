@@ -4,6 +4,8 @@
 
 A bootable Linux distribution for cybersecurity **and AI security**, based on Debian 13. Classic security tools are included, and testing language models and AI applications is a core feature instead of an afterthought.
 
+![The PhobOS desktop with a clock, system values and a centred taskbar](branding/screenshots/desktop.jpg)
+
 This is a hobby project. Use it to learn, and test only systems you own or are authorized to test.
 
 ## What is in it
@@ -14,7 +16,27 @@ This is a hobby project. Use it to learn, and test only systems you own or are a
 - **A practice lab:** an AI assistant that is vulnerable on purpose, reachable only from your own computer.
 - **Secure defaults:** firewall on, no listening network services, no SSH server, no telemetry, no default password on installed systems.
 - **No GPU needed.** AI models are not included; you download one on demand.
-- Xfce desktop, graphical installer, UEFI and legacy BIOS.
+- **A desktop that feels familiar:** laid out like Windows, finished like a well-kept Arch Linux setup (see below).
+- Graphical installer, UEFI and legacy BIOS.
+
+## The desktop
+
+Xfce with a centred taskbar, a Start menu, window snapping, blur, rounded corners, a styled terminal and a keyboard launcher. The full effects need a graphics card with working OpenGL; virtual machines automatically get a lighter version.
+
+| Start menu | Terminal |
+|---|---|
+| ![Start menu with search and large icons](branding/screenshots/start-menu.jpg) | ![Terminal with system information and a styled prompt](branding/screenshots/terminal.jpg) |
+
+| Keys | Action |
+|---|---|
+| Super | Start menu |
+| Alt+Space | Launcher: programs, windows, commands |
+| Super+E, Super+I, Ctrl+Alt+T | Files, settings, terminal |
+| Super+arrows, or drag to an edge | Snap windows to halves and corners |
+| Super+D, Super+Tab, Alt+Tab | Show desktop, window overview, switch windows |
+| Super+Shift+S, Print | Screenshot of an area, of the screen |
+| Super+V, Super+. | Clipboard history, emoji and symbols |
+| Super+X, Super+L, Ctrl+Shift+Esc | Quick menu, lock, task manager |
 
 ## The `phobos` command
 
@@ -34,6 +56,8 @@ phobos lab up
 phobos scan http://127.0.0.1:8666
 phobos lab down
 ```
+
+![Report of a scan: weaknesses found in 7 of 7 areas of the practice lab](branding/screenshots/scan-report.jpg)
 
 `phobos scan` asks you to confirm that you are authorized to test the target. Its built-in tests cover areas of the OWASP Top 10 for LLM Applications 2025; `--scanner garak` or `--scanner promptfoo` runs those tools too. Findings are hints that a person should confirm.
 
@@ -57,7 +81,7 @@ The ISO and its checksum appear in `out/`. Everything is built in a container; y
 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 8G -vga virtio -cdrom out/phobos-os-0.1.0-amd64.iso
 ```
 
-VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4 GB of memory, and the ISO as its CD. The live system logs in by itself. To install it, open **Install PhobOS™** on the desktop. The installer needs at least 25 GB of disk space.
+VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4 GB of memory, and the ISO as its CD. The live system logs in by itself; if you lock it, the password is `live`. To install it, open **Install PhobOS™** on the desktop. The installer needs at least 25 GB of disk space.
 
 ## Good to know
 

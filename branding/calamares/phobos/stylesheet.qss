@@ -39,4 +39,4 @@ QScrollBar::handle:hover { background-color: #B8A398; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 
 /* Calamares writes the partition names in black, so they need a light ground. */
-PartitionLabelsView { background-color: #D9C8BC; border-radius: 4px; }
+PartitionLabelsView { background-color: #FFFFFF; border-radius: 4px; }
