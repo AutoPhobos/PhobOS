@@ -3,7 +3,7 @@
 For whoever continues the build. Rewrite this file, do not append to it.
 
 ## Done
-- `./build.sh` builds the full ISO (about 2.2 GB) in a container, also from a fresh clone; `./test.sh` tests it.
+- `./build.sh` builds the full ISO (about 2 GB) in a container, also from a fresh clone; `./test.sh` tests it.
 - Boots in BIOS and UEFI to the desktop; the full test in the live system passes, with 54 of 54 tools.
 - Installs in UEFI, in BIOS, and encrypted with Secure Boot on; each installed system boots and passes its checks.
 - Desktop: taskbar, Start menu, launcher, snapping, terminal, widget. Seen in virtual machines.

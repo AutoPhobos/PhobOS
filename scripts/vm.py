@@ -45,7 +45,8 @@ class VM:
     """One running virtual machine. Use it in a `with` block so it always stops."""
 
     def __init__(self, folder, firmware="bios", iso=None, disk=None, share=None,
-                 memory=4096, cpus=4, network=True, secure_boot=False, second_disk=None):
+                 memory=4096, cpus=4, network=True, secure_boot=False, second_disk=None,
+                 stick=None):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.serial_log = self.folder / "serial.log"
@@ -86,6 +87,10 @@ class VM:
         if share:
             cmd += ["-drive", f"file={share},if=none,id=share,format=raw,cache=writethrough",
                     "-device", "virtio-blk-pci,drive=share,serial=phobosshare"]
+        if stick:
+            # The stick stays as it was: changes go to a temporary file.
+            cmd += ["-drive", f"file={stick},if=none,id=stick,format=raw,snapshot=on",
+                    "-device", "usb-storage,drive=stick,removable=on,bootindex=0"]
         if second_disk:
             cmd += ["-drive", f"file={second_disk},if=none,id=second,format=raw",
                     "-device", "virtio-blk-pci,drive=second,serial=phobossecond"]

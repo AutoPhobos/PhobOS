@@ -93,11 +93,29 @@ VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4
 
 ## Start it from a USB stick
 
-1. Take a stick with at least 4 GB. Everything on it will be deleted.
-2. Write the ISO to it with [balenaEtcher](https://etcher.balena.io) or, on Windows, [Rufus](https://rufus.ie) in "DD image" mode. Copying the file onto the stick is not enough.
-3. Restart the computer, open its boot menu (often F12, F9 or Esc) and choose the stick.
+You need a USB stick with at least 4 GB. **Everything on it will be deleted.**
 
-This starts the live system, which does not change your computer. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real one.
+On Windows, with [Rufus](https://rufus.ie):
+
+1. Plug in the stick and open Rufus. Under **Device**, check that your stick is chosen.
+2. Click **SELECT** and choose `phobos-os-0.1.0-amd64.iso`. Leave the other settings as they are.
+3. Click **START**. If Rufus asks how to write the image, keep the recommended **ISO Image mode**; **DD Image mode** works too. If it offers to download a file it needs, say yes.
+4. When the bar says **READY**, close Rufus and remove the stick safely.
+
+On Linux and macOS, [balenaEtcher](https://etcher.balena.io) does the same job.
+
+Then, on the computer you want to use:
+
+1. Plug in the stick and switch the computer on. Press the key for its boot menu right away, often F12, F9, F11 or Esc.
+2. Choose the stick, then **PhobOS™ Live**. Secure Boot can stay on.
+
+The live system runs from the stick and does not change the computer. It forgets everything when you switch it off. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real computer.
+
+To check that the ISO is complete, compare the result of this command in the Windows terminal with the `.sha256` file:
+
+```powershell
+certutil -hashfile phobos-os-0.1.0-amd64.iso SHA256
+```
 
 ## Good to know
 

@@ -4,6 +4,7 @@
 
     test_iso.py boot     BIOS and UEFI, desktop and security defaults
     test_iso.py guest    every tool, plus phobos doctor, lab and scan
+    test_iso.py usb      start from USB sticks, written the two ways Rufus does it
     test_iso.py install  install to a virtual disk and boot the result
 """
 
@@ -36,14 +37,14 @@ def run_guest(vm, share, mode, timeout):
     return finished
 
 
-def boot_test(firmware, iso, results, mode, cpus):
-    """Boot once and return a summary dictionary."""
-    folder = results / f"{mode}-{firmware}"
+def boot_test(firmware, iso, results, mode, cpus, name=None, **machine):
+    """Boot once and return a summary dictionary. `machine` goes to the VM class."""
+    folder = results / (name or f"{mode}-{firmware}")
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     share = make_share(folder / "share.img", [GUEST_SCRIPT])
     started = time.time()
-    with VM(folder, firmware=firmware, iso=iso, share=share, cpus=cpus) as vm:
+    with VM(folder, firmware=firmware, iso=iso, share=share, cpus=cpus, **machine) as vm:
         # The boot menu waits a few seconds; catch it, then the boot splash.
         for second in range(4, 41, 4):
             time.sleep(4)
@@ -55,7 +56,7 @@ def boot_test(firmware, iso, results, mode, cpus):
         vm.press("ctrl", "alt", "f7")
         time.sleep(15)
         vm.screenshot("desktop")
-    summary = {"firmware": firmware, "console_reached": ready, "finished": bool(finished),
+    summary = {"firmware": name or firmware, "console_reached": ready, "finished": bool(finished),
                "seconds_to_console": boot_seconds, "checks": []}
     if finished:
         read_share(share, folder)
@@ -68,7 +69,7 @@ def boot_test(firmware, iso, results, mode, cpus):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("what", choices=["boot", "guest", "install"])
+    parser.add_argument("what", choices=["boot", "guest", "usb", "install"])
     parser.add_argument("--iso", type=Path)
     parser.add_argument("--results", type=Path, default=REPO / "out/test-results")
     args = parser.parse_args()
@@ -82,6 +83,9 @@ def main():
                                  ["bios", "uefi"]))
     elif args.what == "guest":
         runs = [boot_test("uefi", iso, args.results, "full", 4)]
+    elif args.what == "usb":
+        from usb_test import usb_test
+        runs = usb_test(iso, args.results)
     else:
         from install_test import install_test
         runs = install_test(iso, args.results)

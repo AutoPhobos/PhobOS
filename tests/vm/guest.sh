@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs as root inside the virtual machine. The test harness puts it on a small
 # extra disk and types the command that starts it. Results go to that disk.
-# Usage: guest.sh base|full|installed [secure|windows]
+# Usage: guest.sh base|full|usb|installed [secure|windows]
 # secure: Secure Boot must be on and the disk encrypted
 # windows: a second disk looks like one with Windows on it
 exec 2>&1
@@ -60,6 +60,7 @@ secure_boot_on()     { dmesg | grep -i 'secure boot enabled'; }
 disk_encrypted()     { lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS; findmnt -no SOURCE / | grep /dev/mapper/; swapon --show; }
 # The boot image contains the key of the disk, so only root may read it.
 disk_key_private()   { stat -c '%a %n' /boot/initrd.img-* /crypto_keyfile.bin; [ -z "$(find /boot/initrd.img-* /crypto_keyfile.bin -perm /077)" ]; }
+started_from_usb()   { source=$(findmnt -no SOURCE,FSTYPE /run/live/medium); echo "$source"; lsblk -no TRAN "/dev/$(lsblk -no PKNAME "${source%% *}" | head -n 1)" | grep -m1 usb; }
 time_is_kept()       { systemctl is-active systemd-timesyncd; }
 # Every kind of file opens in the program a beginner expects.
 file_types() {
@@ -143,6 +144,7 @@ if ! grep -q boot=live /proc/cmdline; then
 fi
 if [ -d /sys/firmware/efi ]; then say "firmware: uefi"; else say "firmware: bios"; fi
 
+if [ "${1:-base}" = usb ]; then check started_from_usb started_from_usb; fi
 if [ "${1:-base}" = full ]; then
     check tools_installed tools_installed
     check promptfoo_blocked promptfoo_blocked

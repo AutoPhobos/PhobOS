@@ -62,14 +62,19 @@ lb config noauto \
     --binary-images iso-hybrid --bootloaders "syslinux grub-efi" \
     --uefi-secure-boot auto --debian-installer none --memtest none \
     --linux-flavours amd64 --firmware-chroot false \
-    --chroot-squashfs-compression-type zstd --checksums sha256 \
+    --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19 --checksums sha256 \
     --image-name phobos-os \
     --iso-application "PhobOS" --iso-publisher "PhobOS" --iso-volume "PHOBOS_${VERSION//./_}" \
     --bootappend-live-failsafe none \
     --bootappend-live "boot=live components quiet splash hostname=phobos username=phobos user-fullname=PhobOS locales=en_US.UTF-8"
 
 INC=config/includes.chroot
-mkdir -p "$INC" config/package-lists config/hooks/normal
+mkdir -p "$INC" config/package-lists config/hooks/normal config/rootfs
+# The boot image is on the ISO itself, and the installer makes a new one. A
+# second copy inside the system would only take up 90 MB.
+echo 'boot/initrd.img-*' > config/rootfs/excludes
+# Larger blocks compress better.
+export MKSQUASHFS_OPTIONS="-b 1M"
 rsync -a /src/live/includes.chroot/ "$INC/"
 cp /src/live/package-lists/base.list.chroot config/package-lists/
 install -Dm644 /src/VERSION "$INC/usr/share/phobos/version"
@@ -105,7 +110,8 @@ chown -R "$HOST_UID:$HOST_GID" /out /logs
 
 SIZE=$(stat -c %s "/out/$ISO")
 echo "== Done: out/$ISO, $((SIZE / 1024 / 1024)) MiB"
-if [ "$SIZE" -ge 5000000000 ]; then
-    echo "The ISO is over the 5 GB limit." >&2
+# GitHub takes no larger files as a download.
+if [ "$SIZE" -ge $((2 * 1024 * 1024 * 1024)) ]; then
+    echo "The ISO is over GitHub's limit of 2 GiB." >&2
     exit 1
 fi
