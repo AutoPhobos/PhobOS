@@ -17,7 +17,7 @@ This is a hobby project. Use it to learn, and test only systems you own or are a
 - **Secure defaults:** firewall on, no listening network services, no SSH server, no telemetry, no default password on installed systems.
 - **No GPU needed.** AI models are not included; you download one on demand.
 - **A desktop that feels familiar:** laid out like Windows, finished like a well-kept Arch Linux setup (see below).
-- Graphical installer, UEFI and legacy BIOS.
+- Graphical installer for UEFI and legacy BIOS, with optional disk encryption. Works with Secure Boot on.
 
 ## The desktop
 
@@ -85,6 +85,7 @@ VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4
 
 ## Good to know
 
+- **Disk encryption:** the passphrase prompt at startup assumes a US keyboard. Choose a passphrase whose characters are in the same place on yours; on a German keyboard, avoid Y, Z, umlauts and most symbols.
 - garak runs without PyTorch to keep the ISO small. It skips the few detectors that need a Hugging Face model on your computer.
 - nuclei comes without templates. Get them with `nuclei -update-templates`.
 - `promptfoo view` listens on all network interfaces. The firewall blocks access from outside.

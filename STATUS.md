@@ -3,22 +3,23 @@
 For whoever continues the build. Rewrite this file, do not append to it.
 
 ## Done
-- `./build.sh` builds the full ISO (about 2.2 GB) in a container; `./test.sh` tests it in virtual machines.
-- Boots in BIOS and UEFI to the desktop; all 21 checks in the full guest test pass, with 54 of 54 tools.
-- Desktop: taskbar, Start menu, launcher, snapping, terminal, widget. Seen in a BIOS virtual machine.
-- `phobos` command and lab: 70 unit tests, and doctor, lab and scan tried in the virtual machine.
-- Installer test for UEFI and BIOS (`scripts/install_test.py`), without workarounds. Running, not passed yet.
+- `./build.sh` builds the full ISO (about 2.2 GB) in a container, also from a fresh clone; `./test.sh` tests it.
+- Boots in BIOS and UEFI to the desktop; the full test in the live system passes, with 54 of 54 tools.
+- Installs in UEFI, in BIOS, and encrypted with Secure Boot on; each installed system boots and passes its checks.
+- Desktop: taskbar, Start menu, launcher, snapping, terminal, widget. Seen in virtual machines.
+- `phobos` command and lab: 70 unit tests, and doctor, lab and scan pass in the virtual machine.
 
 ## Next
-1. Installer test passes in both modes, including the boot of the installed disks.
-2. Build from a clean checkout, repeat every test, independent test, then `main`.
-3. Try it on real hardware: desktop effects, Wi-Fi, NVIDIA setup, Secure Boot.
+1. Try it on real hardware: desktop effects, Wi-Fi, NVIDIA setup, Secure Boot.
+2. Try `phobos setup model` and scan a real local model with garak.
+3. Publish the ISO with its checksum.
 
 ## Known problems
-- Not tested: real hardware, desktop blur and animations, `phobos setup nvidia`, Secure Boot, encrypted installs.
-- No KVM on the build machine: virtual machines run in slow emulation, tests take over an hour.
+- Not tested: real hardware, desktop blur and animations, `phobos setup nvidia`, ollama with a real model.
+- No KVM on the build machine: virtual machines run in slow emulation, all tests take about three hours.
 - garak runs without PyTorch, so detectors that are Hugging Face models are skipped.
 - `promptfoo view` listens on all interfaces and cannot be told otherwise; the firewall covers it.
+- An encrypted disk is unlocked by GRUB, which assumes a US keyboard when asking for the passphrase.
 
 ## Key decisions
 - One tool list, `tools/tools.toml`, feeds the build, `phobos tools`, `phobos doctor` and the smoke test: nothing is named twice.
@@ -37,3 +38,5 @@ For whoever continues the build. Rewrite this file, do not append to it.
 - The wallpaper wordmark sits at the lower left, 13 % or more from every edge, so no screen shape crops it.
 - `prefer_grub_d: false` in Calamares: otherwise it writes its boot options to a file GRUB does not read.
 - The installer test clicks instead of using Alt+N: slow machines lose the Alt key.
+- In Calamares `luksbootkeyfile` runs before `fstab`: otherwise crypttab names no key and an encrypted system cannot boot.
+- The boot image of installed systems is readable by root only: on an encrypted disk it contains the key.
