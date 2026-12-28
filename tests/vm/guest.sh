@@ -37,6 +37,22 @@ name_correct() {
         grep -qx 'NAME="PhobOS"' /etc/os-release && grep -qx 'ID=phobos' /etc/os-release
 }
 
+# Nothing from the machine that built the image may be left in it.
+no_build_traces() {
+    found=$(grep -rlE '127\.0\.0\.1:3142|phobos-build-ca|agent-proxy' /etc /usr/local /usr/share/phobos 2>/dev/null
+            env | grep -i '_proxy=')
+    echo "$found"; [ -z "$found" ] && [ ! -e /var/cache/phobos-downloads ]
+}
+sources_are_debian() { grep -rhE '^(deb |URIs:)' /etc/apt/sources.list /etc/apt/sources.list.d/ | tee /dev/stderr | grep -qE 'deb\.debian\.org'; }
+promptfoo_blocked()  { getent hosts r.promptfoo.app | tee /dev/stderr | grep -qE '^(0\.0\.0\.0|::) '; }
+tools_installed()    { python3 -c 'import json; d=json.load(open("/usr/share/phobos/install-results.json")); print(d["failed"]); raise SystemExit(bool(d["failed"]))'; }
+# Every place where the name can be seen in menus and dialogs.
+spelling_correct() {
+    wrong=$(grep -rhoiE 'phobos ?os|phob0s'"|PhobOS$(printf '\302\256')" /usr/share/applications /usr/share/desktop-directories /etc/issue /etc/calamares 2>/dev/null)
+    marked=$(grep -rlE '™' /etc/hostname /etc/hosts /usr/share/phobos/tools.toml 2>/dev/null)
+    echo "$wrong$marked"; [ -z "$wrong$marked" ]
+}
+
 for _ in $(seq 60); do desktop_running >/dev/null && break; sleep 5; done
 check desktop_running desktop_running
 check firewall_on firewall_on
@@ -46,9 +62,14 @@ check no_network_listeners no_listeners
 check root_account_locked root_locked
 check no_failed_units no_failed_units
 check name_correct name_correct
+check no_build_traces no_build_traces
+check sources_are_debian sources_are_debian
+check spelling_correct spelling_correct
 if [ -d /sys/firmware/efi ]; then say "firmware: uefi"; else say "firmware: bios"; fi
 
 if [ "${1:-base}" = full ]; then
+    check tools_installed tools_installed
+    check promptfoo_blocked promptfoo_blocked
     as_user "phobos --version" > "$out/version.txt"
     check phobos_version grep -q 'PhobOS' "$out/version.txt"
     check phobos_doctor as_user "phobos doctor --json > /tmp/doctor.json"

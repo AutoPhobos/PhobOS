@@ -1,0 +1,7 @@
+127.0.0.1 localhost
+127.0.1.1 phobos
+::1 localhost ip6-localhost ip6-loopback
+
+# promptfoo reports to this address even with telemetry switched off, and has
+# no setting against it. Sending the name nowhere stops that.
+0.0.0.0 r.promptfoo.app

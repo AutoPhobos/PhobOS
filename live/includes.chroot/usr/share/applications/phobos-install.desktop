@@ -2,7 +2,7 @@
 Type=Application
 Name=Install PhobOS™
 Comment=Install PhobOS on this computer
-Exec=pkexec calamares
+Exec=sudo -E calamares
 Icon=phobos-logo
 Terminal=false
 Categories=System;
