@@ -1,0 +1,24 @@
+label live
+	menu label PhobOS (TM) ^Live
+	menu default
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@
+
+label live-ram
+	menu label PhobOS (TM) Live, copied to ^memory (needs 8 GB)
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ toram=filesystem.squashfs
+
+label live-basic
+	menu label PhobOS (TM) Live, ^basic graphics
+	linux @LINUX@
+	initrd @INITRD@
+	append @APPEND_LIVE@ nomodeset
+
+label verify
+	menu label ^Check this medium for errors
+	linux @LINUX@
+	initrd @INITRD@
+	append boot=live components verify-checksums

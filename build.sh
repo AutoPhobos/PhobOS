@@ -7,24 +7,23 @@
 # physical disks beyond that.
 #
 # Optional settings (environment variables):
-#   PHOBOS_MIRROR           Debian mirror to download from
-#   PHOBOS_SECURITY_MIRROR  Debian security mirror
+#   PHOBOS_MIRROR           server with /debian and /debian-security
+#                           (default: https://deb.debian.org)
 #   PHOBOS_STAGE            minimal | full   (default: full)
 #   HTTPS_PROXY, SSL_CERT_FILE  passed on when the host is behind a proxy
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
 IMAGE="${PHOBOS_BUILDER_IMAGE:-debian:trixie-slim}"
-MIRROR="${PHOBOS_MIRROR:-http://deb.debian.org/debian}"
-SECURITY="${PHOBOS_SECURITY_MIRROR:-http://deb.debian.org/debian-security}"
+MIRROR="${PHOBOS_MIRROR:-https://deb.debian.org}"
 STAGE="${PHOBOS_STAGE:-full}"
 
 command -v docker >/dev/null || { echo "Docker is required to build PhobOS." >&2; exit 1; }
 mkdir -p out logs work
 
 args=(--rm --privileged --network host --name "phobos-build-$$"
-      -v "$PWD:/src:ro" -v "$PWD/out:/out" -v "$PWD/logs:/logs" -v "$PWD/work:/work"
-      -e "MIRROR=$MIRROR" -e "SECURITY=$SECURITY" -e "STAGE=$STAGE"
+      -v "$PWD:/repo:ro" -v "$PWD/out:/out" -v "$PWD/logs:/logs" -v "$PWD/work:/work"
+      -e "MIRROR=$MIRROR" -e "STAGE=$STAGE"
       -e "HOST_UID=$(id -u)" -e "HOST_GID=$(id -g)")
 
 # Behind a TLS-inspecting proxy the container has to trust the same CA.
@@ -35,4 +34,10 @@ if [ -n "${HTTPS_PROXY:-}" ]; then
   fi
 fi
 
-exec docker run "${args[@]}" "$IMAGE" bash /src/scripts/build-in-container.sh
+# The build works on a snapshot, so editing files meanwhile cannot disturb it.
+# shellcheck disable=SC2016  # expanded inside the container
+exec docker run "${args[@]}" "$IMAGE" bash -c '
+    mkdir /src &&
+    tar -C /repo --exclude=./out --exclude=./work --exclude=./logs --exclude=./.git -cf - . |
+        tar -C /src -xf - &&
+    exec bash /src/scripts/build-in-container.sh'

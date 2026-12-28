@@ -18,11 +18,10 @@ For whoever continues the build. Rewrite this file, do not append to it.
 5. README, screenshots, clean build, independent test.
 
 ## Known problems
-- The Debian mirrors were not reachable from the cloud machine used so far, so no ISO exists yet.
+- No ISO has been finished yet; the Debian mirror is reachable now.
 - No KVM there either: virtual machines run in slow emulation.
 - garak runs without PyTorch, so detectors that are Hugging Face models are skipped.
 - `promptfoo view` listens on all interfaces and cannot be told otherwise; the firewall covers it.
-- Model names and sizes in `phobos setup model` are not checked against the ollama library yet.
 
 ## Key decisions
 - One tool list, `tools/tools.toml`, feeds the build, `phobos tools`, `phobos doctor` and the smoke test: nothing is named twice.

@@ -61,11 +61,7 @@ cp -r "$ART/gtk/phobos" "$SHARE/themes/"
 cp -r "$ART/grub/phobos" "$INC/boot/grub/themes/"
 cp -r "$ART/calamares/phobos" "$INC/etc/calamares/branding/"
 
-# GRUB needs its fonts in its own format.
-font=/usr/share/fonts/truetype/dejavu
-grub-mkfont -s 18 -o "$INC/boot/grub/themes/phobos/dejavu-sans-18.pf2" "$font/DejaVuSans.ttf"
-grub-mkfont -s 14 -o "$INC/boot/grub/themes/phobos/dejavu-sans-14.pf2" "$font/DejaVuSans.ttf"
-grub-mkfont -s 14 -o "$INC/boot/grub/themes/phobos/dejavu-sans-mono-14.pf2" "$font/DejaVuSansMono.ttf"
+bash /src/scripts/grub-fonts.sh "$INC/boot/grub/themes/phobos"
 
 # The installer shows the real version.
 version=$(cat /src/VERSION)

@@ -14,12 +14,36 @@ CONF=/work/lb
 echo "== PhobOS $VERSION, stage: $STAGE"
 
 echo "== Installing build tools"
-sed -i "s|^URIs: .*/debian$|URIs: $MIRROR|; s|^URIs: .*/debian-security$|URIs: $SECURITY|" \
-    /etc/apt/sources.list.d/debian.sources
+# The bare container has no certificates yet. Without a proxy it uses http,
+# which is safe because apt checks signatures.
+if [ -f /proxy-ca.crt ]; then
+    sed -i 's|^URIs: http:|URIs: https:|' /etc/apt/sources.list.d/debian.sources
+    printf 'Acquire::https::Proxy "%s";\nAcquire::https::CaInfo "/proxy-ca.crt";\n' \
+        "$HTTPS_PROXY" > /etc/apt/apt.conf.d/99proxy
+    export SSL_CERT_FILE=/proxy-ca.crt
+fi
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends live-build debootstrap ca-certificates \
     xorriso squashfs-tools mtools dosfstools syslinux-utils isolinux \
     grub-common fonts-dejavu-core rsync python3 >/dev/null
+
+echo "== Starting the package cache"
+python3 -I /src/scripts/mirror_cache.py "$MIRROR" /work/packages &
+trap 'kill %1' EXIT
+sleep 1
+CACHE_URL=http://127.0.0.1:3142
+
+echo "== Checking the package names"
+sed 's/#.*//' /src/live/package-lists/*.list.chroot | tr ' ' '\n' > /tmp/wanted
+python3 -I /src/tools/toolslib.py debian-packages >> /tmp/wanted
+sed -i 's/^Components:.*/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+apt-get update -qq
+apt-cache dumpavail | sed -n 's/^Package: //p' | sort -u > /tmp/available
+missing=$(grep . /tmp/wanted | sort -u | comm -23 - /tmp/available)
+if [ -n "$missing" ]; then
+    echo "Not in Debian 13: ${missing//$'\n'/ }" >&2
+    exit 1
+fi
 
 echo "== Assembling the configuration"
 # Unmount leftovers of an interrupted build before deleting its folder.
@@ -29,8 +53,8 @@ rm -rf "$CONF"; mkdir -p "$CONF"; cd "$CONF"
 lb config noauto \
     --mode debian --distribution trixie --architectures amd64 \
     --archive-areas "main contrib non-free non-free-firmware" \
-    --mirror-bootstrap "$MIRROR" --mirror-chroot "$MIRROR" \
-    --mirror-chroot-security "$SECURITY" \
+    --mirror-bootstrap "$CACHE_URL/debian" --mirror-chroot "$CACHE_URL/debian" \
+    --mirror-chroot-security "$CACHE_URL/debian-security" \
     --mirror-binary http://deb.debian.org/debian \
     --mirror-binary-security http://deb.debian.org/debian-security \
     --security true --updates true --backports false \
@@ -41,6 +65,7 @@ lb config noauto \
     --chroot-squashfs-compression-type zstd --checksums sha256 \
     --image-name phobos-os \
     --iso-application "PhobOS" --iso-publisher "PhobOS" --iso-volume "PHOBOS_${VERSION//./_}" \
+    --bootappend-live-failsafe none \
     --bootappend-live "boot=live components quiet splash hostname=phobos username=phobos user-fullname=PhobOS locales=en_US.UTF-8"
 
 INC=config/includes.chroot
@@ -48,6 +73,13 @@ mkdir -p "$INC" config/package-lists config/hooks/normal
 rsync -a /src/live/includes.chroot/ "$INC/"
 cp /src/live/package-lists/base.list.chroot config/package-lists/
 install -Dm644 /src/VERSION "$INC/usr/share/phobos/version"
+
+# Boot menus of the ISO: our files are merged over live-build's templates.
+BOOT=config/bootloaders
+cp -r /src/live/bootloaders "$BOOT"
+cp -r /src/branding/grub/phobos "$BOOT/grub-pc/"
+bash /src/scripts/grub-fonts.sh "$BOOT/grub-pc/phobos"
+cp /src/branding/isolinux/splash.png /src/branding/isolinux/stdmenu.cfg "$BOOT/syslinux_common/"
 
 # Hooks run in name order inside the new system. 0xxx is the base system.
 cp /src/live/hooks/0*.hook.chroot config/hooks/normal/
@@ -58,6 +90,7 @@ if [ "$STAGE" = full ]; then
 fi
 chmod +x config/hooks/normal/*.hook.chroot
 
+if [ "${CHECK_ONLY:-}" = 1 ]; then exit 0; fi
 echo "== Building (this takes a while)"
 lb build
 
