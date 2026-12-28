@@ -20,7 +20,9 @@ search '^(ID|ID_LIKE|NAME|VERSION_ID|HOME_URL|componentName)[=:].*™' && fail "
 printf '%s\n' "${files[@]}" | grep '™' && fail "trademark sign in a file name"
 
 # Private data. Only GitHub's no-reply address may appear.
-search -o '[A-Za-z0-9._%+-]+@(gmail|gmx|web|outlook|hotmail|icloud|thmr|yahoo|proton)[A-Za-z.]*\.[a-z]+' && fail "personal email address"
+search -o '[A-Za-z0-9._%+-]+@(gmail|gmx|web|outlook|hotmail|icloud|yahoo|proton)[A-Za-z.]*\.[a-z]+' && fail "personal email address"
+git log --format='%ae%n%ce' HEAD --not --remotes | sort -u | grep -v '@users\.noreply\.github\.com$' &&
+    fail "a new commit has an address that is not GitHub's no-reply one"
 search 'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_|sk-[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY' && fail "possible secret"
 search '/home/user|/root/\.ccr|/tmp/claude' && fail "path of the build machine"
 

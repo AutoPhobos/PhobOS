@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Wide enough to read the names of the programs. -->
+<channel name="xfce4-taskmanager" version="1.0">
+  <property name="window-width" type="int" value="900"/>
+  <property name="window-height" type="int" value="620"/>
+</channel>

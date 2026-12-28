@@ -3,7 +3,8 @@
 """Install PhobOS to a virtual disk, then boot that disk without the ISO.
 
 Used by test_iso.py. "secure" is UEFI with Secure Boot and an encrypted disk.
-Two machines run side by side.
+The "uefi" machine has a second disk that looks like one with Windows, which
+has to turn up in the boot menu. Two machines run side by side.
 """
 
 import json
@@ -13,7 +14,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from vm import VM, make_share, read_share
+from vm import VM, make_share, make_windows_disk, read_share
 
 VM_SCRIPTS = Path(__file__).resolve().parent.parent / "tests/vm"
 LOGIN = ("testu", "Mars-Orbit-77")  # exists only on the throwaway virtual disk
@@ -49,7 +50,7 @@ def install(vm, slow, encrypt):
     return False
 
 
-def boot_installed(vm, slow, encrypt):
+def boot_installed(vm, slow, encrypt, extra):
     """Log in on the login screen and on a console, then run the checks."""
     if encrypt:
         time.sleep(20)
@@ -69,7 +70,7 @@ def boot_installed(vm, slow, encrypt):
     vm.screenshot("installed-4-desktop")
     if not vm.wait_console(200 * slow, login=LOGIN):
         return False
-    vm.type(f"{MOUNT}; sudo bash /mnt/guest.sh installed{' secure' if encrypt else ''}\n")
+    vm.type(f"{MOUNT}; sudo bash /mnt/guest.sh installed {extra}\n")
     return vm.wait_serial("PHOBOS-TEST-DONE", 300 * slow)
 
 
@@ -82,11 +83,13 @@ def one_variant(variant, iso, results):
     disk = folder / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), "40G"], check=True)
     share = make_share(folder / "share.img", [VM_SCRIPTS / "guest.sh", VM_SCRIPTS / "install.sh"])
+    windows = make_windows_disk(folder / "windows.img") if variant == "uefi" else None
+    extra = {"secure": "secure", "uefi": "windows"}.get(variant, "")
     summary = {"firmware": variant, "installed": False, "booted": False, "checks": [], "ok": False}
 
     started = time.time()
     with VM(folder, firmware=firmware, iso=iso, disk=disk, share=share, cpus=2,
-            secure_boot=secure) as vm:
+            secure_boot=secure, second_disk=windows) as vm:
         slow = 1 if vm.kvm else 6
         summary["installed"] = install(vm, slow, secure)
         summary["install_minutes"] = round((time.time() - started) / 60)
@@ -95,8 +98,8 @@ def one_variant(variant, iso, results):
     if summary["installed"]:
         shutil.copy(folder / "serial.log", folder / "serial-install.log")
         with VM(folder, firmware=firmware, disk=disk, share=share, cpus=2,
-                secure_boot=secure) as vm:
-            finished = boot_installed(vm, slow, secure)
+                secure_boot=secure, second_disk=windows) as vm:
+            finished = boot_installed(vm, slow, secure, extra)
             vm.screenshot("installed-5-end")
             summary["booted"] = finished
             time.sleep(5)
@@ -105,6 +108,8 @@ def one_variant(variant, iso, results):
             summary["checks"] = json.loads((folder / "results/checks.json").read_text())["checks"]
             summary["ok"] = all(check["ok"] for check in summary["checks"])
     share.unlink()
+    if windows:
+        windows.unlink()
     if summary["ok"]:
         disk.unlink()  # keep the disk only when somebody has to look into it
     return summary

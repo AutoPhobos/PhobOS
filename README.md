@@ -10,7 +10,7 @@ This is a hobby project. Use it to learn, and test only systems you own or are a
 
 ## What is in it
 
-- **54 tools that are tested in every build**, for recon, web, networks, passwords, reverse engineering, forensics, exploitation and AI security.
+- **54 tools, all covered by an automatic test**, for recon, web, networks, passwords, reverse engineering, forensics, exploitation and AI security.
 - **AI security ready to use:** garak, PyRIT, promptfoo, AI-Infra-Guard, picklescan, fickling, the Adversarial Robustness Toolbox, JupyterLab and ollama.
 - **The `phobos` command**, which ties it together (see below).
 - **A practice lab:** an AI assistant that is vulnerable on purpose, reachable only from your own computer.
@@ -63,13 +63,21 @@ phobos lab down
 
 ## Build it
 
-You need Linux or WSL2, Docker, about 40 GB of free disk space and an internet connection.
+There is no ready-made download yet, so you build the ISO yourself. You need Linux or WSL2, Docker, about 40 GB of free disk space and an internet connection.
+
+```bash
+git clone https://github.com/AutoPhobos/PhobOS.git
+```
+
+```bash
+cd PhobOS
+```
 
 ```bash
 ./build.sh
 ```
 
-The ISO and its checksum appear in `out/`. Everything is built in a container; your disks and boot loader are not touched. To test it you also need QEMU, OVMF and mtools:
+The ISO and its checksum appear in `out/`. Everything is built in a container; your disks and boot loader are not touched. The folder `work/` only speeds up the next build; delete it if you need the 15 GB back. To test the ISO you also need QEMU, OVMF, mtools and fdisk:
 
 ```bash
 ./test.sh
@@ -83,9 +91,18 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 8G -vga virtio -cdrom out/pho
 
 VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4 GB of memory, and the ISO as its CD. The live system logs in by itself; if you lock it, the password is `live`. To install it, open **Install PhobOS™** on the desktop. The installer needs at least 25 GB of disk space.
 
+## Start it from a USB stick
+
+1. Take a stick with at least 4 GB. Everything on it will be deleted.
+2. Write the ISO to it with [balenaEtcher](https://etcher.balena.io) or, on Windows, [Rufus](https://rufus.ie) in "DD image" mode. Copying the file onto the stick is not enough.
+3. Restart the computer, open its boot menu (often F12, F9 or Esc) and choose the stick.
+
+This starts the live system, which does not change your computer. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real one.
+
 ## Good to know
 
 - **Disk encryption:** the passphrase prompt at startup assumes a US keyboard. Choose a passphrase whose characters are in the same place on yours; on a German keyboard, avoid Y, Z, umlauts and most symbols.
+- Installed systems get the time from Debian's public time servers and updates from Debian. Nothing else is contacted by itself.
 - garak runs without PyTorch to keep the ISO small. It skips the few detectors that need a Hugging Face model on your computer.
 - nuclei comes without templates. Get them with `nuclei -update-templates`.
 - `promptfoo view` listens on all network interfaces. The firewall blocks access from outside.

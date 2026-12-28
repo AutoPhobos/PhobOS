@@ -45,7 +45,7 @@ class VM:
     """One running virtual machine. Use it in a `with` block so it always stops."""
 
     def __init__(self, folder, firmware="bios", iso=None, disk=None, share=None,
-                 memory=4096, cpus=4, network=True, secure_boot=False):
+                 memory=4096, cpus=4, network=True, secure_boot=False, second_disk=None):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.serial_log = self.folder / "serial.log"
@@ -86,6 +86,9 @@ class VM:
         if share:
             cmd += ["-drive", f"file={share},if=none,id=share,format=raw,cache=writethrough",
                     "-device", "virtio-blk-pci,drive=share,serial=phobosshare"]
+        if second_disk:
+            cmd += ["-drive", f"file={second_disk},if=none,id=second,format=raw",
+                    "-device", "virtio-blk-pci,drive=second,serial=phobossecond"]
         if iso:
             cmd += ["-cdrom", str(iso), "-boot", "d"]
         self.cmd = cmd
@@ -211,6 +214,28 @@ def make_share(path, files, size_mb=64):
                    stdout=subprocess.DEVNULL)
     for file in files:
         subprocess.run(["mcopy", "-i", str(path), str(file), "::/"], check=True)
+    return path
+
+
+def make_windows_disk(path, size_mb=128):
+    """Create a disk that looks to os-prober as if Windows were installed on it.
+
+    It only has an EFI partition with two files of the right names, no Windows.
+    """
+    path = Path(path)
+    path.unlink(missing_ok=True)
+    with open(path, "wb") as f:
+        f.truncate(size_mb * 1024 * 1024)
+    subprocess.run(["sfdisk", "-q", str(path)], input="label: gpt\nstart=2048, type=uefi\n",
+                   text=True, check=True)
+    part = f"{path}@@1M"
+    # Leaves room for the copy of the partition table at the end of the disk.
+    subprocess.run(["mformat", "-i", part, "-F", "-T", str((size_mb - 2) * 2048), "::"], check=True)
+    for folder in ("EFI", "EFI/Microsoft", "EFI/Microsoft/Boot"):
+        subprocess.run(["mmd", "-i", part, f"::/{folder}"], check=True)
+    for name in ("bootmgfw.efi", "BCD"):
+        subprocess.run(["mcopy", "-i", part, "-", f"::/EFI/Microsoft/Boot/{name}"],
+                       input=b"Windows Boot Manager", check=True)
     return path
 
 

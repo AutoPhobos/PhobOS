@@ -7,6 +7,15 @@ look=/usr/share/phobos/look
 icons=/usr/share/icons
 theme=$icons/phobos
 
+# --- Papirus also contains icons of another security distribution. PhobOS does
+# not use its artwork; the setting keeps package updates from bringing it back.
+cat > /etc/dpkg/dpkg.cfg.d/phobos-icons <<EOF2
+path-exclude=/usr/share/icons/*/kali-*
+path-exclude=/usr/share/icons/*/distributor-logo-kali*
+EOF2
+find "$icons" \( -name 'kali-*' -o -name 'distributor-logo-kali*' \) -delete
+find "$icons"/Papirus* -xtype l -delete
+
 # --- Icon theme "phobos": Papirus-Dark with folders in deep orange.
 # It only holds links, so it takes no space and follows updates of Papirus.
 rm -rf "$theme"
@@ -123,6 +132,15 @@ org.xfce.mousepad|Text editor
 org.xfce.ristretto|Image viewer
 btop|btop
 EOF2
+# These only start another program that is in the menu already.
+for file in xfce4-terminal-emulator xfce4-web-browser xfce4-file-manager xfce4-mail-reader; do
+    [ -f "/usr/share/applications/$file.desktop" ] || continue
+    sed '/^NoDisplay=/d; s/^\[Desktop Entry\]$/&\nNoDisplay=true/' "/usr/share/applications/$file.desktop" \
+        > "/usr/local/share/applications/$file.desktop"
+done
+# Programs only open files of their kind when this index knows them. Which one
+# comes first is in /etc/xdg/mimeapps.list.
+update-desktop-database /usr/local/share/applications
 
 # --- The default mouse pointer, also for the login screen
 mkdir -p "$icons/default"

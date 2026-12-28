@@ -46,6 +46,12 @@ conky.config = {
     short_units = true,
 }
 
+-- The date follows the system's language, so the labels do the same.
+local german = (os.getenv("LC_ALL") or os.getenv("LC_TIME") or os.getenv("LANG") or ""):sub(1, 2) == "de"
+local words = german
+    and { cpu = "Prozessor", memory = "Speicher", disk = "Platte", of = "von", on = "an", off = "aus" }
+    or { cpu = "Processor", memory = "Memory", disk = "Disk", of = "of", on = "on", off = "off" }
+
 local line_font = font("JetBrains Mono:bold", 12)
 local function row(name, text, percent)
     return label .. name .. "${goto " .. px(108) .. "}" .. line_font
@@ -56,9 +62,9 @@ end
 conky.text = "${color F1E6DE}" .. font("Inter Display:light", 118) .. "${time %H:%M}\n"
     .. "${voffset -" .. px(66) .. "}" .. "${color F0A06A}" .. font("Inter Display:medium", 25)
     .. "${time %A, %d %B}\n${voffset " .. px(20) .. "}"
-    .. row("Processor", "${cpu cpu0} %", "cpu cpu0")
-    .. row("Memory", "${mem} of ${memmax}", "memperc")
-    .. row("Disk", "${fs_used /} of ${fs_size /}", "fs_used_perc /")
+    .. row(words.cpu, "${cpu cpu0} %", "cpu cpu0")
+    .. row(words.memory, "${mem} " .. words.of .. " ${memmax}", "memperc")
+    .. row(words.disk, "${fs_used /} " .. words.of .. " ${fs_size /}", "fs_used_perc /")
     .. label .. "Firewall" .. "${goto " .. px(108) .. "}"
     .. "${if_match \"${execi 20 /usr/lib/phobos/firewall-state}\" == \"on\"}"
-    .. "${color 9DB36B}on${else}${color E3B04B}off${endif}"
+    .. "${color 9DB36B}" .. words.on .. "${else}${color E3B04B}" .. words.off .. "${endif}"
