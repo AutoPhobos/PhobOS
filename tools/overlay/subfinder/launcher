@@ -1,0 +1,3 @@
+#!/bin/sh
+# Without this option every scan asks the vendor's server for updates.
+exec /opt/phobos/tools/subfinder/subfinder -disable-update-check "$@"

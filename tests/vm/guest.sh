@@ -1,0 +1,72 @@
+#!/bin/bash
+# Runs as root inside the virtual machine. The test harness puts it on a small
+# extra disk and types the command that starts it. Results go to that disk.
+# Usage: guest.sh base|full
+exec 2>&1
+out=/mnt/results
+mkdir -p "$out"
+say() { echo "$*" | tee -a "$out/guest.txt" > /dev/ttyS0; }
+user=$(id -nu 1000)
+as_user() { runuser -l "$user" -c "$*"; }
+
+# check NAME COMMAND...: run a command and note whether it succeeded.
+echo '{"checks": [' > "$out/checks.json"; first=1
+check() {
+    name=$1; shift
+    if output=$("$@" 2>&1); then ok=true; else ok=false; fi
+    [ "$first" = 1 ] || echo ',' >> "$out/checks.json"; first=0
+    python3 -c 'import json,sys; print(json.dumps({"name": sys.argv[1], "ok": sys.argv[2] == "true", "output": sys.argv[3][-600:]}))' \
+        "$name" "$ok" "$output" >> "$out/checks.json"
+    say "check $name: $ok"
+}
+
+desktop_running()  { pgrep -x xfce4-panel && pgrep -x xfdesktop; }
+firewall_on()      { ufw status | grep -q 'Status: active'; }
+firewall_drops()   { nft list ruleset | grep -qi 'hook input.*policy drop'; }
+no_ssh_server()    { ! command -v sshd && ! ss -ltn | grep -q ':22 '; }
+root_locked()      { passwd -S root | grep -q ' L '; }
+# Only loopback may listen. DHCP and IPv6 autoconfiguration clients are not services.
+no_listeners() {
+    open=$(ss -Hlntu | awk '{print $5}' | grep -vE '^(127\.|\[::1\]|[^ ]*%lo)' | grep -vE ':(68|546)$')
+    echo "$open"; [ -z "$open" ]
+}
+no_failed_units()  { failed=$(systemctl --failed --no-legend --plain); echo "$failed"; [ -z "$failed" ]; }
+name_correct() {
+    grep -E '^(PRETTY_NAME|NAME|ID)=' /etc/os-release
+    grep -q '^PRETTY_NAME="PhobOS™' /etc/os-release &&
+        grep -qx 'NAME="PhobOS"' /etc/os-release && grep -qx 'ID=phobos' /etc/os-release
+}
+
+for _ in $(seq 60); do desktop_running >/dev/null && break; sleep 5; done
+check desktop_running desktop_running
+check firewall_on firewall_on
+check firewall_drops_input firewall_drops
+check no_ssh_server no_ssh_server
+check no_network_listeners no_listeners
+check root_account_locked root_locked
+check no_failed_units no_failed_units
+check name_correct name_correct
+if [ -d /sys/firmware/efi ]; then say "firmware: uefi"; else say "firmware: bios"; fi
+
+if [ "${1:-base}" = full ]; then
+    as_user "phobos --version" > "$out/version.txt"
+    check phobos_version grep -q 'PhobOS' "$out/version.txt"
+    check phobos_doctor as_user "phobos doctor --json > /tmp/doctor.json"
+    cp /tmp/doctor.json "$out/doctor.json"
+    as_user "phobos doctor" > "$out/doctor.txt"
+    say "smoke test started"
+    check smoke_test as_user "python3 /usr/share/phobos/smoke.py --output /tmp/smoke.json"
+    cp /tmp/smoke.json "$out/smoke.json"
+    check lab_up as_user "phobos lab up"
+    ss -Hltnp > "$out/lab-sockets.txt"
+    check lab_only_on_loopback no_listeners
+    check scan as_user "phobos scan http://127.0.0.1:8666 --yes-i-am-authorized --scanner builtin --output /tmp/scan"
+    cp -r /tmp/scan "$out/scan"
+    check lab_down as_user "phobos lab down"
+fi
+echo ']}' >> "$out/checks.json"
+systemd-analyze > "$out/boot-time.txt"
+free -m > "$out/memory.txt"
+journalctl -b -p err --no-pager > "$out/errors.txt"
+sync
+say "PHOBOS-TEST-DONE"

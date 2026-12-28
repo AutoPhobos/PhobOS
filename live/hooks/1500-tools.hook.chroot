@@ -1,0 +1,28 @@
+#!/bin/sh
+# Installs the security tools that do not come from Debian. The build stops if
+# one still fails at the second try, so an ISO never lacks a listed tool.
+set -e
+build=/usr/share/phobos/tools-build
+export PHOBOS_DOWNLOADS=/var/cache/phobos-downloads
+bash "$build/install-upstream.sh" || {
+    failed=$(python3 -c '
+import json
+data = json.load(open("/usr/share/phobos/install-results.json"))
+items = data if isinstance(data, list) else data.get("tools", list(data.values()))
+print(*[i["name"] for i in items if i["status"] == "failed"])')
+    # shellcheck disable=SC2086  # one word per tool
+    bash "$build/install-upstream.sh" $failed
+}
+rm -rf "$build" "$PHOBOS_DOWNLOADS" /var/cache/phobos-build-ca.crt
+
+# Telemetry opt-outs and loopback addresses for every user and program.
+grep -v '^#' /usr/share/phobos/environment.conf | grep . >> /etc/environment
+
+# promptfoo reports to this address even with telemetry switched off, and has
+# no setting against it. Sending the name nowhere stops that.
+cat > /etc/hosts <<EOF
+127.0.0.1 localhost
+127.0.1.1 phobos
+::1 localhost ip6-localhost ip6-loopback
+0.0.0.0 r.promptfoo.app
+EOF

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Opens a terminal for a tool from the start menu: shows what the tool is,
+# then leaves the user at a normal prompt.
+phobos tools "$1"
+echo "Type the name of the tool to use it. Test only systems you are authorized to test."
+echo
+exec bash

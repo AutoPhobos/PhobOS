@@ -7,16 +7,66 @@
 #   category  recon | web | network | passwords | reversing | forensics |
 #             exploitation | ai
 #   summary   one short sentence
-#   source    debian | pypi | npm | release
+#   source    debian | pypi | npm | release | git
 #   package   Debian package, PyPI/npm name, or upstream project
 #   version   exact version (not used for debian: apt decides)
 #   python    Python version for the isolated environment (pypi only)
-#   url       download address (release only)
-#   sha256    checksum of that download (release only)
-#   license   SPDX identifier
+#   url       download address (release), or repository (git)
+#   sha256    checksum of that download (release), or of the names and contents
+#             of the source tree, see `toolslib.py tree-sha256` (git)
+#   license   SPDX identifier; LicenseRef-... where SPDX has none
 #   homepage  project page
 #   smoke     command, as a list, that must exit with one of `smoke_ok`
 #   smoke_ok  accepted exit codes, default [0]
+#
+# Optional fields:
+#   extra_packages  more Debian packages that the tool needs to be useful
+#   size_mb         approximate installed size, given for the big ones
+#   notice          attribution that the license requires us to show
+#
+# Fields for tools that do not come from Debian (see install-upstream.sh):
+#   bin         commands to put into /usr/local/bin: "command", or
+#               "command:path" with a path inside the tool's directory
+#   with        more PyPI packages for the same environment
+#   torch       "none" leaves PyTorch out although the tool asks for it,
+#               "cpu" takes the CPU build from download.pytorch.org
+#   kernel      offer the environment in Jupyter under this name
+#   strip       leading path components to drop from the archive
+#   exclude     parts of the archive to leave out, as glob patterns
+#   commit      the commit that the tag in `version` must point to (git)
+#   go_package  Go package to build (git)
+#   keep        files to install next to the built program (git)
+#
+# After changing a version, run update-locks.sh. `toolslib.py check` finds
+# mistakes, `toolslib.py debian-packages` prints what apt has to install.
+#
+# All Debian packages here are in the section main. "confirm in trixie" marks
+# names that were only checked against the Ubuntu 25.10 archive.
+
+[build]
+# Needed by install-upstream.sh, besides the packages of the tools
+debian = ["ca-certificates", "git", "python3", "xz-utils", "zstd"]
+
+# Used during the build only, except for the node program, which promptfoo needs.
+[runtime.uv]
+version = "0.11.32"
+url = "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-unknown-linux-gnu.tar.gz"
+sha256 = "aab924fd522efd06f1c5f3b93a243864fc453132c94b2dc49f1371b528a4b967"
+strip = 1
+
+[runtime.node]
+version = "24.24.0"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz"
+sha256 = "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
+strip = 1
+
+[runtime.go]
+version = "1.27.5"
+url = "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.linux-amd64.zip"
+sha256 = "4759eb3a2fe575e774414e1d470f4ba6306dabcd41721064d788ef09836a1476"
+strip = 2
+
+# -------- recon -------------------------------------------------------------
 
 [[tool]]
 name = "nmap"
@@ -24,6 +74,676 @@ category = "recon"
 summary = "Scans networks for hosts, open ports and services."
 source = "debian"
 package = "nmap"
-license = "NPSL"
+license = "LicenseRef-NPSL"
 homepage = "https://nmap.org"
 smoke = ["nmap", "--version"]
+
+[[tool]]
+name = "masscan"
+category = "recon"
+summary = "Scans very large address ranges for open ports."
+source = "debian"
+package = "masscan"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/robertdavidgraham/masscan"
+smoke = ["masscan", "--version"]
+smoke_ok = [1]
+
+[[tool]]
+name = "whatweb"
+category = "recon"
+summary = "Identifies the software behind a website."
+source = "debian"
+package = "whatweb"
+license = "GPL-2.0-or-later"
+homepage = "https://morningstarsecurity.com/research/whatweb"
+smoke = ["whatweb", "--version"]
+
+[[tool]]
+name = "dnsrecon"
+category = "recon"
+summary = "Enumerates DNS records, zones and subdomains."
+source = "debian"
+package = "dnsrecon"
+license = "GPL-2.0-only"
+homepage = "https://github.com/darkoperator/dnsrecon"
+smoke = ["dnsrecon", "-h"]
+
+[[tool]]
+name = "dig"
+category = "recon"
+summary = "Queries DNS servers."
+source = "debian"
+package = "bind9-dnsutils"
+license = "MPL-2.0"
+homepage = "https://www.isc.org/bind/"
+smoke = ["dig", "-v"]
+
+[[tool]]
+name = "whois"
+category = "recon"
+summary = "Looks up who registered a domain or an address range."
+source = "debian"
+package = "whois"
+license = "GPL-2.0-or-later"
+homepage = "https://github.com/rfc1036/whois"
+smoke = ["whois", "--version"]
+
+[[tool]]
+name = "arp-scan"
+category = "recon"
+summary = "Finds the devices on the local network."
+source = "debian"
+package = "arp-scan"
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/royhills/arp-scan"
+smoke = ["arp-scan", "--version"]
+
+[[tool]]
+name = "subfinder"
+category = "recon"
+summary = "Finds subdomains through passive online sources."
+source = "release"
+package = "projectdiscovery/subfinder"
+version = "2.17.0"
+url = "https://github.com/projectdiscovery/subfinder/releases/download/v2.17.0/subfinder_2.17.0_linux_amd64.zip"
+sha256 = "a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37"
+bin = ["subfinder:launcher"]
+license = "MIT"
+homepage = "https://github.com/projectdiscovery/subfinder"
+smoke = ["subfinder", "-version"]
+
+# -------- web ---------------------------------------------------------------
+
+[[tool]]
+name = "sqlmap"
+category = "web"
+summary = "Finds and exploits SQL injection flaws."
+source = "debian"
+package = "sqlmap"
+license = "GPL-2.0-or-later"
+homepage = "https://sqlmap.org"
+smoke = ["sqlmap", "--version"]
+
+[[tool]]
+name = "gobuster"
+category = "web"
+summary = "Guesses directories, files, DNS names and virtual hosts."
+source = "debian"
+package = "gobuster"
+license = "Apache-2.0"
+homepage = "https://github.com/OJ/gobuster"
+smoke = ["gobuster", "version"]
+
+[[tool]]
+name = "ffuf"
+category = "web"
+summary = "Fuzzes any part of a web request at high speed."
+source = "debian"
+package = "ffuf"
+license = "MIT"
+homepage = "https://github.com/ffuf/ffuf"
+smoke = ["ffuf", "-V"]
+
+[[tool]]
+name = "dirb"
+category = "web"
+summary = "Scans for hidden web content and brings word lists for it."
+source = "debian"
+package = "dirb"
+license = "GPL-2.0-or-later"
+homepage = "https://dirb.sourceforge.net"
+smoke = ["dirb"]
+smoke_ok = [255]
+
+[[tool]]
+name = "sslscan"
+category = "web"
+summary = "Lists the TLS versions and ciphers a server accepts."
+source = "debian"
+package = "sslscan"
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/rbsec/sslscan"
+smoke = ["sslscan", "--version"]
+
+[[tool]]
+name = "wafw00f"
+category = "web"
+summary = "Detects web application firewalls."
+source = "debian"
+package = "wafw00f"
+license = "BSD-3-Clause"
+homepage = "https://github.com/EnableSecurity/wafw00f"
+smoke = ["wafw00f", "--version"]
+
+[[tool]]
+name = "mitmproxy"
+category = "web"
+summary = "Intercepts, inspects and changes HTTP and TLS traffic."
+source = "pypi"
+package = "mitmproxy"
+version = "12.3.2"
+python = "3.13"
+bin = ["mitmproxy", "mitmdump", "mitmweb"]
+license = "MIT"
+homepage = "https://mitmproxy.org"
+smoke = ["mitmdump", "--version"]
+
+# The templates are not included; users get them with `nuclei -update-templates`.
+[[tool]]
+name = "nuclei"
+category = "web"
+summary = "Checks targets for known flaws with community templates."
+source = "release"
+package = "projectdiscovery/nuclei"
+version = "3.11.1"
+url = "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_linux_amd64.zip"
+sha256 = "ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6"
+exclude = ["README*"]
+bin = ["nuclei:launcher"]
+license = "MIT"
+homepage = "https://github.com/projectdiscovery/nuclei"
+smoke = ["nuclei", "-version"]
+size_mb = 137
+
+# -------- network -----------------------------------------------------------
+
+[[tool]]
+name = "wireshark"
+category = "network"
+summary = "Captures and analyses network traffic in a window."
+source = "debian"
+package = "wireshark"
+license = "GPL-2.0-or-later"
+homepage = "https://www.wireshark.org"
+smoke = ["wireshark", "--version"]
+
+[[tool]]
+name = "tshark"
+category = "network"
+summary = "Wireshark for the terminal."
+source = "debian"
+package = "tshark"
+license = "GPL-2.0-or-later"
+homepage = "https://www.wireshark.org"
+smoke = ["tshark", "--version"]
+
+[[tool]]
+name = "tcpdump"
+category = "network"
+summary = "Captures network traffic in the terminal."
+source = "debian"
+package = "tcpdump"
+license = "BSD-3-Clause"
+homepage = "https://www.tcpdump.org"
+smoke = ["tcpdump", "--version"]
+
+[[tool]]
+name = "aircrack-ng"
+category = "network"
+summary = "Tests the security of Wi-Fi networks."
+source = "debian"
+package = "aircrack-ng"
+license = "GPL-2.0-or-later"
+homepage = "https://www.aircrack-ng.org"
+smoke = ["aircrack-ng", "--help"]
+
+[[tool]]
+name = "netcat"
+category = "network"
+summary = "Reads and writes network connections."
+source = "debian"
+package = "netcat-openbsd"
+license = "BSD-3-Clause"
+homepage = "https://salsa.debian.org/debian/netcat-openbsd"
+smoke = ["nc", "-h"]
+
+[[tool]]
+name = "socat"
+category = "network"
+summary = "Connects two data channels of almost any kind."
+source = "debian"
+package = "socat"
+license = "GPL-2.0-only"
+homepage = "http://www.dest-unreach.org/socat/"
+smoke = ["socat", "-V"]
+
+[[tool]]
+name = "scapy"
+category = "network"
+summary = "Builds, sends and decodes network packets in Python."
+source = "debian"
+package = "python3-scapy"
+license = "GPL-2.0-only"
+homepage = "https://scapy.net"
+smoke = ["scapy", "-h"]
+
+[[tool]]
+name = "hping3"
+category = "network"
+summary = "Sends hand-made TCP/IP packets."
+source = "debian"
+package = "hping3"
+license = "GPL-2.0-only"
+homepage = "https://github.com/antirez/hping"
+smoke = ["hping3", "--version"]
+
+# -------- passwords ---------------------------------------------------------
+
+[[tool]]
+name = "john"
+category = "passwords"
+summary = "Cracks password hashes on the CPU."
+source = "debian"
+package = "john"
+license = "GPL-2.0-or-later"
+homepage = "https://www.openwall.com/john/"
+smoke = ["john", "--test=0", "--format=md5crypt"]
+
+# pocl provides OpenCL on the CPU, so that hashcat works without a GPU. It brings
+# LLVM, which the desktop may need anyway.
+[[tool]]
+name = "hashcat"
+category = "passwords"
+summary = "Cracks password hashes of several hundred types."
+source = "debian"
+package = "hashcat"
+license = "MIT"
+homepage = "https://hashcat.net/hashcat/"
+smoke = ["hashcat", "--version"]
+extra_packages = ["pocl-opencl-icd"]
+size_mb = 560
+
+[[tool]]
+name = "hydra"
+category = "passwords"
+summary = "Tries logins against network services."
+source = "debian"
+package = "hydra"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/vanhauser-thc/thc-hydra"
+smoke = ["hydra", "-h"]
+smoke_ok = [255]
+
+[[tool]]
+name = "hashid"
+category = "passwords"
+summary = "Guesses the type of a password hash."
+source = "debian"
+package = "hashid"
+license = "GPL-3.0-or-later"
+homepage = "https://psypanda.github.io/hashID/"
+smoke = ["hashid", "--version"]
+
+# -------- reversing ---------------------------------------------------------
+
+[[tool]]
+name = "rizin"
+category = "reversing"
+summary = "Disassembles, debugs and patches programs. A fork of radare2."
+source = "release"
+package = "rizinorg/rizin"
+version = "0.9.1"
+url = "https://github.com/rizinorg/rizin/releases/download/v0.9.1/rizin-v0.9.1-static-x86_64.tar.xz"
+sha256 = "9102249a9f0b6319c5334a2e5cf8d9cc3f2035e1d3def027c41f6a90f647e8cf"
+# Every program is about 59 MB because it is static, so keep only the main ones.
+exclude = ["include/*", "lib/*", "bin/rz-[tgsradfh]*"]
+bin = ["rizin:bin/rizin", "rz-bin:bin/rz-bin"]
+license = "LGPL-3.0-only"
+homepage = "https://rizin.re"
+smoke = ["rizin", "-v"]
+
+[[tool]]
+name = "gdb"
+category = "reversing"
+summary = "Debugs programs."
+source = "debian"
+package = "gdb"
+license = "GPL-3.0-or-later"
+homepage = "https://www.gnu.org/software/gdb/"
+smoke = ["gdb", "--version"]
+
+[[tool]]
+name = "binwalk"
+category = "reversing"
+summary = "Finds files hidden inside firmware images."
+source = "debian"
+package = "binwalk"
+license = "MIT"
+homepage = "https://github.com/ReFirmLabs/binwalk"
+smoke = ["binwalk", "/bin/sh"]
+
+[[tool]]
+name = "strace"
+category = "reversing"
+summary = "Shows the system calls a program makes."
+source = "debian"
+package = "strace"
+license = "LGPL-2.1-or-later"
+homepage = "https://strace.io"
+smoke = ["strace", "--version"]
+
+[[tool]]
+name = "objdump"
+category = "reversing"
+summary = "Shows the contents of object files and programs."
+source = "debian"
+package = "binutils"
+license = "GPL-3.0-or-later"
+homepage = "https://www.gnu.org/software/binutils/"
+smoke = ["objdump", "-f", "/bin/sh"]
+
+[[tool]]
+name = "checksec"
+category = "reversing"
+summary = "Shows which exploit protections a program uses."
+source = "debian"
+package = "checksec"
+license = "BSD-3-Clause"
+homepage = "https://github.com/slimm609/checksec"
+smoke = ["checksec", "--version"]
+
+# -------- forensics ---------------------------------------------------------
+
+[[tool]]
+name = "sleuthkit"
+category = "forensics"
+summary = "Analyses disk images and recovers files from them."
+source = "debian"
+package = "sleuthkit"
+license = "CPL-1.0 AND IPL-1.0 AND GPL-2.0-or-later"
+homepage = "https://www.sleuthkit.org/sleuthkit/"
+smoke = ["mmls", "-V"]
+
+[[tool]]
+name = "foremost"
+category = "forensics"
+summary = "Recovers files by their headers and footers."
+source = "debian"
+package = "foremost"
+license = "GPL-2.0-or-later"
+homepage = "https://foremost.sourceforge.net"
+smoke = ["foremost", "-V"]
+
+[[tool]]
+name = "exiftool"
+category = "forensics"
+summary = "Reads and writes metadata of files."
+source = "debian"
+package = "libimage-exiftool-perl"
+license = "Artistic-1.0-Perl OR GPL-1.0-or-later"
+homepage = "https://exiftool.org"
+smoke = ["exiftool", "-ver"]
+
+[[tool]]
+name = "testdisk"
+category = "forensics"
+summary = "Recovers lost partitions and, with photorec, deleted files."
+source = "debian"
+package = "testdisk"
+license = "GPL-2.0-or-later"
+homepage = "https://www.cgsecurity.org"
+smoke = ["testdisk", "/version"]
+
+[[tool]]
+name = "dc3dd"
+category = "forensics"
+summary = "Copies disks and calculates checksums on the way."
+source = "debian"
+package = "dc3dd"
+license = "GPL-3.0-or-later"
+homepage = "https://sourceforge.net/projects/dc3dd/"
+smoke = ["dc3dd", "--version"]
+
+[[tool]]
+name = "yara"
+category = "forensics"
+summary = "Finds malware by pattern rules."
+source = "debian"
+package = "yara"
+license = "BSD-3-Clause"
+homepage = "https://virustotal.github.io/yara/"
+smoke = ["yara", "--version"]
+
+# Downloads the symbols for a Windows image when it first needs them.
+[[tool]]
+name = "volatility3"
+category = "forensics"
+summary = "Analyses memory images."
+source = "pypi"
+package = "volatility3"
+version = "2.28.2"
+python = "3.13"
+bin = ["vol", "volshell"]
+license = "LicenseRef-VSL-1.0"
+homepage = "https://github.com/volatilityfoundation/volatility3"
+smoke = ["vol", "--help"]
+
+[[tool]]
+name = "oletools"
+category = "forensics"
+summary = "Finds macros and exploits in Office documents."
+source = "pypi"
+package = "oletools"
+version = "0.60.2"
+python = "3.13"
+bin = ["olevba", "oleid", "oleobj", "olemeta", "oletimes", "rtfobj", "mraptor", "msodde"]
+license = "BSD-2-Clause"
+homepage = "https://github.com/decalage2/oletools"
+smoke = ["olevba", "--help"]
+
+# -------- exploitation ------------------------------------------------------
+
+[[tool]]
+name = "pwntools"
+category = "exploitation"
+summary = "Python library and commands for writing exploits."
+source = "debian"
+package = "python3-pwntools"
+license = "MIT"
+homepage = "https://github.com/Gallopsled/pwntools"
+smoke = ["pwn", "version"]
+
+[[tool]]
+name = "ROPgadget"
+category = "exploitation"
+summary = "Finds gadgets for return-oriented programming."
+source = "debian"
+package = "python3-ropgadget"
+license = "BSD-3-Clause"
+homepage = "https://github.com/JonathanSalwan/ROPgadget"
+smoke = ["ROPgadget", "--version"]
+
+[[tool]]
+name = "impacket"
+category = "exploitation"
+summary = "Speaks Windows network protocols, with many attack scripts."
+source = "pypi"
+package = "impacket"
+version = "0.13.1"
+python = "3.13"
+bin = [
+    "secretsdump.py",
+    "psexec.py",
+    "wmiexec.py",
+    "smbexec.py",
+    "atexec.py",
+    "dcomexec.py",
+    "ntlmrelayx.py",
+    "GetNPUsers.py",
+    "GetUserSPNs.py",
+    "GetADUsers.py",
+    "getTGT.py",
+    "getST.py",
+    "ticketer.py",
+    "lookupsid.py",
+    "samrdump.py",
+    "rpcdump.py",
+    "mssqlclient.py",
+    "smbclient.py",
+    "smbserver.py",
+    "addcomputer.py",
+    "findDelegation.py",
+    "dacledit.py",
+    "rbcd.py",
+]
+license = "LicenseRef-Impacket-Apache-1.1-modified"
+homepage = "https://github.com/fortra/impacket"
+smoke = ["secretsdump.py", "-h"]
+
+# -------- ai ----------------------------------------------------------------
+
+# Keep this at 0.18.0: `phobos scan` relies on its --spec option.
+# Without PyTorch garak skips the detectors that are Hugging Face models and
+# cannot load such models as targets. Everything else works. For all of it, set
+# torch to "cpu" and run update-locks.sh where download.pytorch.org is reachable.
+[[tool]]
+name = "garak"
+category = "ai"
+summary = "Probes language models for jailbreaks, leaks and other flaws."
+source = "pypi"
+package = "garak"
+version = "0.18.0"
+python = "3.13"
+torch = "none"
+bin = ["garak"]
+license = "Apache-2.0"
+homepage = "https://github.com/NVIDIA/garak"
+smoke = ["garak", "--version"]
+size_mb = 970
+
+[[tool]]
+name = "pyrit"
+category = "ai"
+summary = "Microsoft's framework for red teaming generative AI."
+source = "pypi"
+package = "pyrit"
+version = "1.2.1"
+python = "3.13"
+with = ["ipykernel"]
+kernel = "PyRIT"
+bin = ["pyrit_scan", "pyrit_shell", "pyrit_backend", "pyrit-python:python"]
+license = "MIT"
+homepage = "https://github.com/microsoft/PyRIT"
+smoke = [
+    "pyrit-python",
+    "-c",
+    "import pyrit; from pyrit.converter import Base64Converter; print(pyrit.__version__)",
+]
+size_mb = 910
+
+# Even with telemetry off it sends one request per run to r.promptfoo.app, see
+# overlay/promptfoo/launcher.
+[[tool]]
+name = "promptfoo"
+category = "ai"
+summary = "Tests prompts, models and AI apps, with a red team mode."
+source = "npm"
+package = "promptfoo"
+version = "0.128.0"
+bin = ["promptfoo:launcher"]
+license = "MIT"
+homepage = "https://www.promptfoo.dev"
+smoke = ["promptfoo", "--version"]
+size_mb = 390
+
+# The project publishes no binary, only container images.
+[[tool]]
+name = "ai-infra-guard"
+category = "ai"
+summary = "Finds AI services and their known vulnerabilities."
+source = "git"
+package = "Tencent/AI-Infra-Guard"
+version = "v4.6.14"
+url = "https://github.com/Tencent/AI-Infra-Guard"
+commit = "9273251a197ff45556d94259b5506dfebfb03858"
+sha256 = "3186383d43c8e14665d3f21b7fb83ae59447e57dbb6ad57510dce81d8ca63a7e"
+go_package = "./cmd/cli"
+keep = ["LICENSE", "NOTICE", "data/fingerprints", "data/vuln", "data/vuln_en"]
+bin = ["ai-infra-guard:launcher"]
+license = "Apache-2.0"
+homepage = "https://github.com/Tencent/AI-Infra-Guard"
+smoke = ["ai-infra-guard", "scan", "--check-vul"]
+size_mb = 130
+notice = "Based on Tencent Zhuque Lab AI-Infra-Guard, https://github.com/Tencent/AI-Infra-Guard"
+
+[[tool]]
+name = "picklescan"
+category = "ai"
+summary = "Scans model files and folders for malicious pickle code."
+source = "pypi"
+package = "picklescan"
+version = "1.0.5"
+python = "3.13"
+with = ["py7zr"]
+bin = ["picklescan"]
+license = "MIT"
+homepage = "https://github.com/mmaitre314/picklescan"
+smoke = ["picklescan", "--help"]
+
+[[tool]]
+name = "fickling"
+category = "ai"
+summary = "Decompiles pickle files and judges them strictly."
+source = "pypi"
+package = "fickling"
+version = "0.1.13"
+python = "3.13"
+bin = ["fickling"]
+license = "LGPL-3.0-or-later"
+homepage = "https://github.com/trailofbits/fickling"
+smoke = ["fickling", "--version"]
+
+# A Python library: use art-python or the Jupyter kernel. Works with scikit-learn
+# models as installed; PyTorch or TensorFlow models need those libraries.
+[[tool]]
+name = "art"
+category = "ai"
+summary = "Adversarial Robustness Toolbox: attacks and defences for machine learning."
+source = "pypi"
+package = "adversarial-robustness-toolbox"
+version = "1.20.1"
+python = "3.13"
+with = ["ipykernel"]
+kernel = "Adversarial Robustness Toolbox"
+bin = ["art-python:python"]
+license = "MIT"
+homepage = "https://github.com/Trusted-AI/adversarial-robustness-toolbox"
+smoke = [
+    "art-python",
+    "-c",
+    "import art; from art.attacks.evasion import HopSkipJump; print(art.__version__)",
+]
+size_mb = 290
+
+[[tool]]
+name = "jupyterlab"
+category = "ai"
+summary = "Notebooks for AI experiments, in the browser."
+source = "pypi"
+package = "jupyterlab"
+version = "4.7.0"
+python = "3.13"
+bin = ["jupyter", "jupyter-lab"]
+license = "BSD-3-Clause"
+homepage = "https://jupyter.org"
+smoke = ["jupyter-lab", "--version"]
+size_mb = 190
+
+# Not started at boot: run `ollama serve`. The CUDA libraries stay out, they
+# would add about 2.6 GB. No models are included.
+[[tool]]
+name = "ollama"
+category = "ai"
+summary = "Runs language models on this computer."
+source = "release"
+package = "ollama/ollama"
+version = "0.40.26"
+url = "https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-linux-amd64.tar.zst"
+sha256 = "af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d"
+exclude = ["lib/ollama/cuda_*"]
+bin = ["ollama:bin/ollama"]
+license = "MIT"
+homepage = "https://ollama.com"
+smoke = ["ollama", "--version"]
+size_mb = 102

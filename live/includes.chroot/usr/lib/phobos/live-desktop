@@ -1,0 +1,11 @@
+#!/bin/sh
+# Puts the installer on the desktop of the live system. Does nothing on an
+# installed system, where the installer has been removed.
+grep -q boot=live /proc/cmdline || exit 0
+desktop=$(xdg-user-dir DESKTOP)
+mkdir -p "$desktop"
+icon="$desktop/phobos-install.desktop"
+cp /usr/share/applications/phobos-install.desktop "$icon"
+chmod +x "$icon"
+# Xfce asks before starting unknown launchers, unless this checksum is set.
+gio set -t string "$icon" metadata::xfce-exe-checksum "$(sha256sum "$icon" | cut -d' ' -f1)"

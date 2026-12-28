@@ -1,0 +1,9 @@
+#!/bin/sh
+# AI-Infra-Guard looks for its data in the current directory and answers in
+# Chinese by default. Options given by the user come later, so they win.
+dir=/opt/phobos/tools/ai-infra-guard
+if [ "$1" = scan ]; then
+    shift
+    set -- scan --lang en --fps "$dir/data/fingerprints" --vul "$dir/data/vuln" "$@"
+fi
+exec "$dir/bin/ai-infra-guard" "$@"

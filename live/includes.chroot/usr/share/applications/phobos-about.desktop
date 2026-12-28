@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=About PhobOS™
+Comment=Version, trademark and licenses
+Exec=phobos-about
+Icon=phobos-logo
+Categories=System;

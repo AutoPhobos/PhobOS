@@ -1,0 +1,18 @@
+#!/bin/sh
+# Switches the PhobOS look on.
+set -e
+plymouth-set-default-theme phobos
+gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+
+# Greeting in new terminals. Quiet for scripts.
+cat >> /etc/bash.bashrc <<'EOF'
+
+# PhobOS greeting, once per terminal window
+if [ -n "$PS1" ] && [ -z "$PHOBOS_GREETED" ]; then
+    export PHOBOS_GREETED=1
+    printf '\033[38;5;173mPhobOS™ %s\033[0m  tools: phobos tools   practise: phobos lab up   help: phobos --help\n\n' \
+        "$(cat /usr/share/phobos/version)"
+fi
+EOF
+PATHS='PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"'
+grep -q '^PATH=' /etc/environment || echo "$PATHS" >> /etc/environment

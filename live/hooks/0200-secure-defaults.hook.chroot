@@ -1,0 +1,39 @@
+#!/bin/sh
+# Firewall on, nothing listening, nothing phoning home.
+set -e
+
+# ufw cannot load rules while the image is built, so switch it on in its
+# configuration. systemd then loads the rules before the network comes up.
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/;
+        s/^DEFAULT_FORWARD_POLICY=.*/DEFAULT_FORWARD_POLICY="DROP"/' /etc/default/ufw
+systemctl enable ufw.service
+
+# Security updates only, installed automatically.
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<EOF
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+
+# The root account stays locked; people use sudo.
+passwd --lock root
+
+# An SSH server is not part of PhobOS. Stop the build if one slips in.
+if dpkg -s openssh-server >/dev/null 2>&1; then
+    echo "openssh-server must not be installed" >&2
+    exit 1
+fi
+# Telemetry opt-outs for Firefox, set by policy so they hold for every user.
+mkdir -p /etc/firefox/policies
+cat > /etc/firefox/policies/policies.json <<EOF
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": ""
+  }
+}
+EOF

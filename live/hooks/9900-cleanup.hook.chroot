@@ -1,0 +1,7 @@
+#!/bin/sh
+# Drops what must not be shared between installations, and caches.
+set -e
+: > /etc/machine-id
+rm -f /var/lib/dbus/machine-id /etc/ssh/ssh_host_* /var/lib/systemd/random-seed
+rm -rf /root/.cache /root/.npm /root/.config /tmp/* /var/tmp/*
+find /var/log -type f -delete
