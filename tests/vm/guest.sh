@@ -85,6 +85,7 @@ if ! grep -q boot=live /proc/cmdline; then
     check boot_is_quiet grep -qw splash /proc/cmdline
     check user_in_sudo_group sh -c "id -nG $user | grep -qw sudo"
     check live_parts_removed sh -c '! dpkg -l | grep -E "^ii +(live-|calamares)" && [ ! -e /etc/calamares ]'
+    check no_automatic_login sh -c '! grep -rhE "^[^#]*autologin(-user=.| )" /etc/lightdm /etc/systemd/system'
     check hostname_resolves getent hosts "$(hostname)"
 fi
 if [ -d /sys/firmware/efi ]; then say "firmware: uefi"; else say "firmware: bios"; fi

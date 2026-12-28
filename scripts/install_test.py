@@ -61,16 +61,14 @@ def boot_installed(vm, slow, encrypt):
         vm.screenshot(f"installed-1-boot-menu-{number}")
     time.sleep(25 if vm.kvm else 45)
     vm.screenshot("installed-2-splash")
-    if not vm.wait_console(200 * slow, login=LOGIN):
-        return False
-    vm.press("ctrl", "alt", "f7")
-    time.sleep(10)
+    # Nothing is typed before this picture: it has to show the login screen.
+    time.sleep(25 * slow)
     vm.screenshot("installed-3-login")
     vm.type(LOGIN[1] + "\n")
     time.sleep(15 * slow)
     vm.screenshot("installed-4-desktop")
-    vm.press("ctrl", "alt", "f2")
-    time.sleep(4)
+    if not vm.wait_console(200 * slow, login=LOGIN):
+        return False
     vm.type(f"{MOUNT}; sudo bash /mnt/guest.sh installed{' secure' if encrypt else ''}\n")
     return vm.wait_serial("PHOBOS-TEST-DONE", 300 * slow)
 
