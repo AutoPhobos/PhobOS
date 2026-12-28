@@ -9,6 +9,7 @@ the machine on a small extra disk, and their results come back on it.
 
 import json
 import shutil
+import signal
 import socket
 import subprocess
 import time
@@ -39,6 +40,19 @@ def keys_for(char):
     if char.isupper():
         return ["shift", char.lower()]
     return [char]
+
+
+class EmulatorCrash(Exception):
+    """QEMU itself crashed, which says nothing about PhobOS."""
+
+
+def with_second_try(run):
+    """Call run() again, once, if QEMU crashed. Emulation without KVM does that at times."""
+    try:
+        return run()
+    except EmulatorCrash as problem:
+        print(f"{problem}, starting this machine once more", flush=True)
+        return run()
 
 
 class VM:
@@ -126,8 +140,17 @@ class VM:
 
     def command(self, name, **arguments):
         """Send one command to QEMU and return its answer."""
-        self.qmp.write(json.dumps({"execute": name, "arguments": arguments}) + "\n")
-        self.qmp.flush()
+        try:
+            self.qmp.write(json.dumps({"execute": name, "arguments": arguments}) + "\n")
+            self.qmp.flush()
+            return self._answer()
+        except (BrokenPipeError, ConnectionResetError, json.JSONDecodeError):
+            time.sleep(1)
+            if self.process.poll() == -signal.SIGSEGV:
+                raise EmulatorCrash(f"{self.folder.name}: QEMU crashed") from None
+            raise
+
+    def _answer(self):
         while True:
             reply = json.loads(self.qmp.readline())
             if "return" in reply:

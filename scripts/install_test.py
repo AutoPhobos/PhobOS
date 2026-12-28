@@ -14,7 +14,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from vm import VM, make_share, make_windows_disk, read_share
+from vm import VM, make_share, make_windows_disk, read_share, with_second_try
 
 VM_SCRIPTS = Path(__file__).resolve().parent.parent / "tests/vm"
 LOGIN = ("testu", "Mars-Orbit-77")  # exists only on the throwaway virtual disk
@@ -117,4 +117,5 @@ def one_variant(variant, iso, results):
 
 def install_test(iso, results, variants=("uefi", "bios", "secure")):
     with ThreadPoolExecutor(2) as pool:
-        return list(pool.map(lambda variant: one_variant(variant, iso, results), variants))
+        return list(pool.map(lambda variant: with_second_try(
+            lambda: one_variant(variant, iso, results)), variants))

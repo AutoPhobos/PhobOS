@@ -109,7 +109,7 @@ Then, on the computer you want to use:
 1. Plug in the stick and switch the computer on. Press the key for its boot menu right away, often F12, F9, F11 or Esc.
 2. Choose the stick, then **PhobOS™ Live**. Secure Boot can stay on.
 
-The live system runs from the stick and does not change the computer. It forgets everything when you switch it off. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real computer.
+The live system runs from the stick and does not change the computer. It forgets everything when you switch it off, unless you give it room to keep things: with a larger stick, move the slider **Persistent partition size** in Rufus before you click START. Files kept that way are not encrypted. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real computer.
 
 To check that the ISO is complete, compare the result of this command in the Windows terminal with the `.sha256` file:
 

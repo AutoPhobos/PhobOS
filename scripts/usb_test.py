@@ -15,6 +15,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from vm import with_second_try
+
 START = 2048  # first sector of the partition, 1 MiB into the stick
 MBR = "/usr/lib/syslinux/mbr/mbr.bin"
 # Rufus writes such a file, so SYSLINUX finds the menu that is meant for CDs.
@@ -58,8 +60,8 @@ def usb_test(iso, results):
 
     def one(entry):
         name, firmware, stick, secure = entry
-        return boot_test(firmware, None, results, "usb", 2, name=name,
-                         stick=stick, secure_boot=secure)
+        return with_second_try(lambda: boot_test(
+            firmware, None, results, "usb", 2, name=name, stick=stick, secure_boot=secure))
 
     with ThreadPoolExecutor(2) as pool:
         summary = list(pool.map(one, runs))

@@ -16,7 +16,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from vm import VM, make_share, read_share
+from vm import VM, make_share, read_share, with_second_try
 
 REPO = Path(__file__).resolve().parent.parent
 GUEST_SCRIPT = REPO / "tests/vm/guest.sh"
@@ -79,10 +79,11 @@ def main():
     if args.what == "boot":
         # Both machines run side by side with half of the processors each.
         with ThreadPoolExecutor(2) as pool:
-            runs = list(pool.map(lambda f: boot_test(f, iso, args.results, "base", 2),
+            runs = list(pool.map(lambda f: with_second_try(
+                lambda: boot_test(f, iso, args.results, "base", 2)),
                                  ["bios", "uefi"]))
     elif args.what == "guest":
-        runs = [boot_test("uefi", iso, args.results, "full", 4)]
+        runs = [with_second_try(lambda: boot_test("uefi", iso, args.results, "full", 4))]
     elif args.what == "usb":
         from usb_test import usb_test
         runs = usb_test(iso, args.results)
