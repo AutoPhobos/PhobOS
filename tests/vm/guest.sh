@@ -57,6 +57,8 @@ sources_are_debian() { grep -rhE '^(deb |URIs:)' /etc/apt/sources.list /etc/apt/
 promptfoo_blocked()  { getent hosts r.promptfoo.app | tee /dev/stderr | grep -qE '^(0\.0\.0\.0|::) '; }
 secure_boot_on()     { dmesg | grep -i 'secure boot enabled'; }
 disk_encrypted()     { lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS; findmnt -no SOURCE / | grep /dev/mapper/; swapon --show; }
+# The boot image contains the key of the disk, so only root may read it.
+disk_key_private()   { stat -c '%a %n' /boot/initrd.img-* /crypto_keyfile.bin; [ -z "$(find /boot/initrd.img-* /crypto_keyfile.bin -perm /077)" ]; }
 tools_installed()    { python3 -c 'import json; d=json.load(open("/usr/share/phobos/install-results.json")); print(d["failed"]); raise SystemExit(bool(d["failed"]))'; }
 # Every place where the name can be seen in menus and dialogs.
 spelling_correct() {
@@ -112,6 +114,7 @@ if [ "${1:-base}" = installed ]; then
     if [ "${2:-}" = secure ]; then
         check secure_boot_on secure_boot_on
         check disk_encrypted disk_encrypted
+        check disk_key_private disk_key_private
     fi
 fi
 echo ']}' >> "$out/checks.json"

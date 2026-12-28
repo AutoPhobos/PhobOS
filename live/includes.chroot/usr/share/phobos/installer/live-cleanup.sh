@@ -12,3 +12,6 @@ apt-get purge -y live-boot live-boot-initramfs-tools live-config live-config-sys
 sed -i 's/^update_initramfs=.*/update_initramfs=yes/' "$conf"
 rm -f /usr/share/applications/phobos-install.desktop /etc/xdg/autostart/phobos-live-desktop.desktop /usr/lib/phobos/live-desktop
 rm -rf /etc/calamares
+
+# With an encrypted disk the boot image contains the key. Only root may read it.
+echo "UMASK=0077" > /etc/initramfs-tools/conf.d/phobos-umask
