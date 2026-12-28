@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts the clipboard history. Its window (Super+V) is a program of its own and
+# reads the history from a file, and people copy passwords. So the file is kept
+# in memory: it is gone after signing out and never reaches the disk.
+set -eu
+memory="${XDG_RUNTIME_DIR:?}/phobos-clipboard"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/xfce4/clipman"
+mkdir -p "$memory" "${cache%/*}"
+chmod 700 "$memory"
+if [ -d "$cache" ] && [ ! -L "$cache" ]; then
+    rm -f "$cache"/textsrc "$cache"/image*.png
+    rmdir "$cache"
+fi
+ln -sfn "$memory" "$cache"
+exec xfce4-clipman

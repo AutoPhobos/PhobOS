@@ -1,0 +1,12 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs at login. Xfce saves the wallpaper per screen name; this sets ours on
+# screens whose name is not in xfce4-desktop.xml and that have none yet.
+set -u
+wallpaper=/usr/share/backgrounds/phobos/phobos-3840x2160.jpg
+xrandr --current | sed -n 's/ connected.*//p' | while read -r name; do
+    base="/backdrop/screen0/monitor$name/workspace0"
+    if xfconf-query -c xfce4-desktop -p "$base/last-image" >/dev/null 2>&1; then continue; fi
+    xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5
+    xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$wallpaper"
+done

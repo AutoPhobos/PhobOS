@@ -55,18 +55,6 @@ def icons():
     save(svg("phobos-wordmark-dark.svg", height=148), "logo/phobos-wordmark-dark.png")
 
 
-def wallpaper():
-    big = Image.fromarray(encode(scene(3840, 2160)))
-    small = big.resize((1920, 1080), Image.LANCZOS)
-    save(with_wordmark(big, -150, 1948, 76), "wallpaper/phobos-3840x2160.jpg", quality=94, subsampling=0)
-    save(with_wordmark(small, -75, 974, 38), "wallpaper/phobos-1920x1080.jpg", quality=93, subsampling=0)
-    # Login: the same view, darker on the left where the login box sits.
-    a = np.asarray(small, np.float32)
-    x = np.linspace(0, 1, 1920, dtype=np.float32)[None, :, None]
-    dark = Image.fromarray((a * (.55 + .25 * smooth(.35, .75, x))).round().astype(np.uint8))
-    save(with_wordmark(dark, 258, 214, 84), "lightdm/login.jpg", quality=90, subsampling=0)
-
-
 def grub():
     img = scene(1920, 1080, moon_at=(1.36, .47), moon_size=.60, planet=(1.6, 2.62, 1.70), stars=.6, dim=.8)
     save(Image.fromarray(encode(img)), "grub/phobos/background.png")
@@ -127,65 +115,9 @@ def calamares():
         save(Image.fromarray(encode(scene(1280, 720, **view))), f"calamares/phobos/{name}", quality=88)
 
 
-def xfwm4():
-    """Flat window frames for Xfce: a title bar, thin borders, four buttons."""
-    base = "gtk/phobos/xfwm4/"
-    H, B = 30, 22                       # title height, button width
-    for state, bar, edge, ink in (("active", "regolith", "rust", "sand"), ("inactive", "basalt", "crater", "ash")):
-        def strip(w, h, top=False, sides=""):
-            img = Image.new("RGB", (w, h), color(bar)[:3])
-            d = ImageDraw.Draw(img)
-            if top:
-                d.line((0, 0, w, 0), fill=color(edge)[:3])
-            if "l" in sides:
-                d.line((0, 0, 0, h), fill=color(edge)[:3])
-            if "r" in sides:
-                d.line((w - 1, 0, w - 1, h), fill=color(edge)[:3])
-            if "b" in sides:
-                d.line((0, h - 1, w, h - 1), fill=color(edge)[:3])
-            return img
-
-        for i in range(1, 6):
-            save(strip(4, H, True), f"{base}title-{i}-{state}.png")
-        save(strip(6, H, True, "l"), f"{base}top-left-{state}.png")
-        save(strip(6, H, True, "r"), f"{base}top-right-{state}.png")
-        save(strip(2, 4, sides="l"), f"{base}left-{state}.png")
-        save(strip(2, 4, sides="r"), f"{base}right-{state}.png")
-        save(strip(4, 2, sides="b"), f"{base}bottom-{state}.png")
-        save(strip(6, 2, sides="lb"), f"{base}bottom-left-{state}.png")
-        save(strip(6, 2, sides="rb"), f"{base}bottom-right-{state}.png")
-
-        def button(kind, fg, bg=None):
-            def draw(d, s):
-                cx, cy, r, w = B * s / 2, H * s / 2 + s / 2, 4.5 * s, int(1.5 * s)
-                if bg:
-                    d.rounded_rectangle((s, cy - 10 * s, (B - 1) * s, cy + 10 * s), 4 * s, fill=color(bg))
-                f = color(fg)
-                if kind == "close":
-                    d.line((cx - r, cy - r, cx + r, cy + r), fill=f, width=w)
-                    d.line((cx - r, cy + r, cx + r, cy - r), fill=f, width=w)
-                elif kind == "hide":
-                    d.line((cx - r, cy + r, cx + r, cy + r), fill=f, width=w)
-                elif kind == "maximize":
-                    d.rectangle((cx - r, cy - r, cx + r, cy + r), outline=f, width=w)
-                elif kind == "maximize-toggled":
-                    d.rectangle((cx - r, cy - r * .5, cx + r * .5, cy + r), outline=f, width=w)
-                    d.line((cx - r * .4, cy - r, cx + r, cy - r, cx + r, cy + r * .4), fill=f, width=w)
-            img = strip(B, H, True).convert("RGBA")
-            img.alpha_composite(shape(B, H, draw))
-            return img.convert("RGB")
-
-        for kind in ("close", "hide", "maximize", "maximize-toggled"):
-            save(button(kind, ink), f"{base}{kind}-{state}.png")
-            if state == "active":
-                hover = "rust" if kind == "close" else "crater"
-                save(button(kind, "sand", hover), f"{base}{kind}-prelight.png")
-                save(button(kind, "sand", "rust_deep"), f"{base}{kind}-pressed.png")
-
-
 if __name__ == "__main__":
     import sys
-    steps = [icons, xfwm4, isolinux, plymouth, grub, calamares, wallpaper]
+    steps = [icons, isolinux, plymouth, grub, calamares]
     for step in steps:
         if len(sys.argv) < 2 or step.__name__ in sys.argv[1:]:
             step()

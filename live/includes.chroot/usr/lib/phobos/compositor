@@ -1,0 +1,97 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts picom, which draws shadows, round corners and animations. A real
+# graphics card gets the full set with blur; a virtual machine or a computer
+# without a graphics driver gets the light set, which needs no OpenGL. If picom
+# cannot run, the simpler compositor inside xfwm4 takes over again.
+#
+# Usage: compositor [full|light|off]   default: whatever fits this computer.
+# To choose for good, write one of these words to ~/.config/phobos/effects.
+set -u
+look=/usr/share/phobos/look
+state="${XDG_RUNTIME_DIR:-/tmp}/phobos-effects-$UID"
+
+best_mode() {
+    local gl
+    if systemd-detect-virt --quiet --vm; then echo light; return; fi
+    gl=$(timeout 5 glxinfo -B 2>/dev/null) || { echo light; return; }
+    case $gl in
+        *llvmpipe* | *softpipe* | *swrast* | *"Accelerated: no"*) echo light ;;
+        *) echo full ;;
+    esac
+}
+
+# Settings that depend on whether there is blur behind see-through surfaces.
+# Values that the user has changed stay as they are.
+fit_opacity() {
+    local plugin old menu=$1 terminal=$2
+    for plugin in $(xfconf-query -c xfce4-panel -p /plugins -lv |
+        awk '$2 == "whiskermenu" {print $1}'); do
+        old=$(xfconf-query -c xfce4-panel -p "$plugin/menu-opacity" 2>/dev/null)
+        case $old in 97 | 82) [ "$old" = "$menu" ] || xfconf-query -c xfce4-panel -p "$plugin/menu-opacity" -s "$menu" ;; esac
+    done
+    old=$(xfconf-query -c xfce4-terminal -p /background-darkness 2>/dev/null)
+    case $old in 0.96* | 0.84*)
+        case $old in "$terminal"*) ;; *) xfconf-query -c xfce4-terminal -p /background-darkness -n -t double -s "$terminal" ;; esac ;;
+    esac
+}
+
+# Rofi takes the last 32-bit visual. True where that one has red and blue
+# swapped, which picom cannot handle by itself.
+swapped_visual() {
+    xdpyinfo | awk '/depth:/ {deep = $2 == 32} /class:/ {true_colour = $2 == "TrueColor"}
+        /blue masks:/ {if (deep && true_colour) red = $5} END {exit red != "0xff,"}'
+}
+
+own_compositor() {
+    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s "$1"
+}
+
+mode=${1:-$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/phobos/effects" 2>/dev/null)}
+case $mode in full | light | off) ;; *) mode=$(best_mode) ;; esac
+
+# A new start replaces the old one.
+if [ -r "$state.pid" ]; then
+    old=$(cat "$state.pid")
+    if grep -qs phobos/compositor "/proc/$old/cmdline"; then
+        kill "$old"
+        while kill -0 "$old" 2>/dev/null; do sleep 0.1; done
+    fi
+fi
+echo "$mode" > "$state"
+rm -f "$state.swapped"
+if swapped_visual; then touch "$state.swapped"; fi
+if [ "$mode" = off ]; then own_compositor true; exit 0; fi
+echo $$ > "$state.pid"
+
+picom=
+trap 'if [ -n "$picom" ]; then kill "$picom" 2>/dev/null; wait "$picom"; fi; rm -f "$state.pid"; exit 0' TERM INT HUP
+
+own_compositor false
+sleep 0.3
+case $mode in full) fit_opacity 82 0.84 ;; light) fit_opacity 97 0.96 ;; esac
+
+# Three tries. The full set gives way to the light one, then to xfwm4.
+for attempt in 1 2 3; do
+    began=$SECONDS
+    config=$look/picom-$mode.conf
+    if [ -e "$state.swapped" ]; then
+        sed "s|@include \"|&$look/|; s|#swapped||" "$config" > "$state.conf"
+        config=$state.conf
+    fi
+    picom --config "$config" &
+    picom=$!
+    wait "$picom"
+    picom=
+    # The session is over, not picom.
+    xprop -root >/dev/null 2>&1 || exit 0
+    if [ $((SECONDS - began)) -lt 60 ] || [ "$attempt" = 2 ]; then
+        mode=light
+        echo "$mode" > "$state"
+        fit_opacity 97 0.96
+    fi
+    sleep 1
+done
+echo off > "$state"
+rm -f "$state.pid"
+own_compositor true

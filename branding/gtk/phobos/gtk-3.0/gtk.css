@@ -1,5 +1,5 @@
-/* PhobOS accent theme for GTK 3: the dark Adwaita theme that ships with GTK,
-   recoloured. Hex values are those of branding/palette.json. */
+/* PhobOS theme for GTK 3: the dark Adwaita theme that ships with GTK, made
+   flat, rounder and rust red. Colours are those of branding/palette.json. */
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
 
 @define-color void #0B0807;
@@ -28,7 +28,7 @@
 @define-color theme_unfocused_selected_bg_color @crater;
 @define-color theme_unfocused_selected_fg_color @sand;
 @define-color insensitive_bg_color @basalt;
-@define-color insensitive_fg_color @ash;
+@define-color insensitive_fg_color #8C776C;
 @define-color borders @crater;
 @define-color unfocused_borders @regolith;
 @define-color link_color @dust;
@@ -38,166 +38,247 @@
 
 * { -gtk-secondary-caret-color: @dust; outline-color: alpha(@ember, .7); }
 
-/* Surfaces */
-.background, dialog, messagedialog, .dialog-vbox, assistant { background-color: @basalt; color: @sand; }
-.view, iconview, .view text, textview text, textview.view text, iconview text, treeview.view, list, .content-view { background-color: @void; color: @sand; }
+/* ---- Surfaces ---- */
+.background, .background:backdrop { background-color: @basalt; color: @sand; }
+.background:backdrop { color: @muted; }
+.view, iconview, .view text, textview text, textview.view text, iconview text, treeview.view, list, .content-view,
+.view:backdrop, .view text:backdrop, textview text:backdrop, iconview:backdrop, treeview.view:backdrop, list:backdrop {
+  background-color: @void; color: @sand;
+}
 row { color: @sand; }
-.sidebar, placessidebar list, stacksidebar list { background-color: @basalt; }
-frame > border, separator, paned > separator, .frame { border-color: @crater; }
-separator, paned > separator { background-color: @crater; background-image: none; }
+.sidebar, .sidebar .view, .sidebar treeview.view, .sidebar treeview.view:backdrop, placessidebar list, stacksidebar list,
+placessidebar list:backdrop, stacksidebar list:backdrop { background-color: @basalt; }
+frame > border, .frame { border-color: @crater; }
+separator, paned > separator, paned > separator:backdrop { background-color: @regolith; border: none; background-image: none; }
 .dim-label { color: @muted; opacity: 1; }
+label:disabled, label:disabled:backdrop { color: @insensitive_fg_color; }
+frame.flat > border, viewport { border: none; }
 
-/* Bars */
-headerbar, .titlebar, .titlebar:backdrop {
-  background-image: none; background-color: @regolith; color: @sand;
-  border-color: @crater; box-shadow: none;
+/* Windows that draw their own title bar */
+decoration { border-radius: 10px 10px 0 0; box-shadow: 0 6px 18px 2px alpha(black, .55), 0 0 0 1px @crater; margin: 14px; }
+decoration:backdrop { box-shadow: 0 3px 10px 1px alpha(black, .45), 0 0 0 1px @regolith; }
+.maximized decoration, .fullscreen decoration, .tiled decoration, .solid-csd decoration { border-radius: 0; margin: 0; box-shadow: none; }
+.popup decoration, tooltip decoration { box-shadow: none; margin: 0; border-radius: 8px; }
+headerbar, .titlebar, .titlebar:backdrop, headerbar:backdrop {
+  background-image: none; background-color: @basalt; color: @sand; min-height: 38px; padding: 0 0 0 6px;
+  border: none; border-bottom: 1px solid @regolith; border-radius: 10px 10px 0 0; box-shadow: none;
 }
-toolbar, menubar, menubar:backdrop, .toolbar, .primary-toolbar toolbar, actionbar > revealer > box, statusbar, searchbar > revealer > box {
-  background-image: none; background-color: @basalt; color: @sand; border-color: @crater; box-shadow: none;
+headerbar .title { font-weight: 600; }
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 46px; min-height: 38px; margin: 0; padding: 0; border: none; border-radius: 0; background: none; color: @sand;
 }
-menubar > menuitem { color: @muted; }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background: @regolith; }
+headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover { background: #C42F1B; color: white; border-radius: 0 10px 0 0; }
+headerbar button.titlebutton:backdrop { color: @muted; }
+
+/* ---- Bars ---- */
+toolbar, menubar, menubar:backdrop, .toolbar, .primary-toolbar toolbar, toolbar.primary-toolbar, actionbar > revealer > box, statusbar, searchbar > revealer > box {
+  background-image: none; background-color: @basalt; color: @sand; border-color: @regolith; box-shadow: none;
+}
+toolbar { padding: 4px 6px; }
+statusbar { color: @muted; }
+menubar { padding: 0 4px; border: none; }
+menubar > menuitem, .menubar > menuitem { color: @muted; padding: 5px 9px; border-radius: 6px; min-height: 16px; }
+menubar > menuitem:hover, .menubar > menuitem:hover { background-color: @regolith; color: @sand; box-shadow: none; }
+infobar > revealer > box { border-radius: 8px; margin: 4px; }
 infobar.warning > revealer > box, infobar.error > revealer > box, infobar.question > revealer > box, infobar.info > revealer > box {
   background-image: none; background-color: @rust_deep; color: @sand; border-color: @rust;
 }
 infobar label { color: @sand; }
-menubar > menuitem:hover { color: @sand; box-shadow: inset 0 -2px @ember; }
 
-/* Menus, popovers, tooltips */
-menu, .menu, .context-menu, popover.background {
-  background-color: @regolith; color: @sand; border: 1px solid @crater;
+/* ---- Menus, popovers, tooltips ---- */
+menu, .menu, .context-menu {
+  background-color: #1C1411; color: @sand; border: 1px solid @crater; border-radius: 8px; padding: 5px;
 }
-menu menuitem:hover, .menu menuitem:hover, modelbutton.flat:hover { background-color: @rust_deep; color: @sand; }
-menu menuitem:disabled, menu menuitem:disabled label { color: @ash; }
-tooltip.background { background-color: @regolith; border: 1px solid @crater; }
-tooltip * { color: @sand; }
+menu menuitem, .menu menuitem, .context-menu menuitem { padding: 5px 9px; border-radius: 5px; min-height: 18px; }
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover { background-color: @crater; color: @sand; }
+menu menuitem:disabled, menu menuitem:disabled label, menuitem accelerator { color: #A08C82; }
+menu separator, .menu separator { background-color: @crater; margin: 5px 4px; }
+.csd popover.background, popover.background { background-color: #1C1411; color: @sand; border: 1px solid @crater; border-radius: 9px; box-shadow: 0 3px 10px alpha(black, .5); }
+modelbutton.flat { border-radius: 5px; padding: 5px 8px; }
+modelbutton.flat:hover { background-color: @crater; color: @sand; }
+tooltip.background { background-color: @regolith; border: 1px solid @crater; border-radius: 6px; }
+tooltip decoration { border-radius: 6px; }
+tooltip > box { padding: 3px 4px; }
+tooltip * { color: @sand; background-color: transparent; }
 
-/* Buttons */
-button, headerbar button, combobox button {
-  background-image: none; background-color: @regolith; color: @sand;
-  border-color: @crater; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
+/* ---- Buttons ---- */
+button, headerbar button, combobox button, button:backdrop, headerbar button:backdrop, combobox button:backdrop {
+  background-image: none; background-color: @regolith; color: @sand; border: 1px solid @crater; border-radius: 6px;
+  box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; transition: background-color 120ms ease-out;
 }
+button:backdrop, headerbar button:backdrop, combobox button:backdrop { color: @muted; }
 button:hover, headerbar button:hover { background-image: none; background-color: @crater; color: @sand; }
 button:active, button:checked, headerbar button:checked {
   background-image: none; background-color: @rust_deep; color: @sand; border-color: @rust;
 }
-button:disabled, button:disabled label { background-image: none; background-color: @basalt; color: @ash; }
-button.flat:not(:hover):not(:checked):not(:active), .toolbar button:not(:hover):not(:checked):not(:active) {
-  background-color: transparent; border-color: transparent;
-}
-button.suggested-action, headerbar button.suggested-action {
+button:checked:backdrop, headerbar button:checked:backdrop { background-color: @crater; color: @sand; border-color: @crater; }
+button:disabled, button:disabled label { background-image: none; background-color: @basalt; color: @insensitive_fg_color; }
+button.flat:not(:hover):not(:checked):not(:active), .toolbar button:not(:hover):not(:checked):not(:active),
+toolbar button:not(:hover):not(:checked):not(:active) { background-color: transparent; border-color: transparent; }
+toolbar button { padding: 5px 7px; }
+button.suggested-action, headerbar button.suggested-action, button.suggested-action:backdrop {
   background-image: none; background-color: @rust; color: #FFFFFF; border-color: @rust;
 }
 button.suggested-action:hover { background-color: shade(@rust, .9); color: #FFFFFF; }
+button.suggested-action:disabled, button.suggested-action:disabled:backdrop { background-color: @regolith; color: @insensitive_fg_color; border-color: @crater; }
+button.destructive-action, button.destructive-action:backdrop { background-image: none; background-color: #A5281A; color: #FFFFFF; border-color: #A5281A; }
 button:focus { border-color: @ember; }
-spinbutton:disabled, spinbutton button:disabled { background-image: none; background-color: @basalt; color: @ash; border-color: @crater; }
+.linked > button { border-radius: 0; }
+.linked > button:first-child { border-radius: 6px 0 0 6px; }
+.linked > button:last-child { border-radius: 0 6px 6px 0; }
+.linked > button:only-child { border-radius: 6px; }
 
-/* Fields */
-entry, spinbutton:not(.vertical), .linked > entry {
-  background-image: none; background-color: @void; color: @sand; border-color: @crater;
+/* ---- Fields ---- */
+entry, spinbutton:not(.vertical), .linked > entry, entry:backdrop, spinbutton:not(.vertical):backdrop {
+  background-image: none; background-color: @void; color: @sand; border: 1px solid @crater; border-radius: 6px;
   box-shadow: none; caret-color: @dust;
 }
-entry:focus, spinbutton:not(.vertical):focus { border-color: @ember; box-shadow: inset 0 0 0 1px @ember; }
-entry:disabled { background-color: @basalt; color: @ash; }
+entry:focus, spinbutton:not(.vertical):focus { border-color: @ember; box-shadow: none; }
+entry:disabled, spinbutton:disabled:not(.vertical) { background-color: @basalt; color: @insensitive_fg_color; border-color: @crater; }
 entry image { color: @muted; }
+spinbutton:not(.vertical) entry, spinbutton:not(.vertical) button { border: none; border-radius: 0; background: none; box-shadow: none; }
+spinbutton:not(.vertical) button:hover { background-color: @regolith; }
+spinbutton:not(.vertical) progress, entry progress { border-color: @ember; }
 
-/* Selection */
+/* ---- Selection ---- */
 .view:selected, iconview:selected, treeview.view:selected, textview text selection, entry selection,
 label selection, row:selected, list row:selected, flowbox flowboxchild:selected, calendar:selected {
   background-color: @rust_deep; color: @sand;
 }
-row.activatable:hover { background-color: @regolith; }
-row.activatable:selected:hover { background-color: shade(@rust_deep, 1.12); }
+.view:selected:backdrop, treeview.view:selected:backdrop, iconview:selected:backdrop, row:selected:backdrop { background-color: @crater; color: @sand; }
+row.activatable:hover, treeview.view:hover { background-color: @regolith; }
+row.activatable:selected:hover, treeview.view:selected:hover { background-color: shade(@rust_deep, 1.12); }
+rubberband, .rubberband, .content-view rubberband, .content-view .rubberband, treeview.view rubberband, flowbox rubberband {
+  border: 1px solid @ember; background-color: alpha(@ember, .2);
+}
 
-/* Toggles, ranges, progress */
+/* ---- Toggles, ranges, progress ---- */
+check, radio { min-width: 16px; min-height: 16px; }
+check { border-radius: 4px; }
 check:checked, radio:checked, check:indeterminate, radio:indeterminate {
-  background-image: none; background-color: @rust; border-color: @rust; color: #FFFFFF;
+  background-image: none; background-color: @rust; border-color: @rust; color: #FFFFFF; box-shadow: none;
 }
 check:not(:checked):not(:indeterminate), radio:not(:checked):not(:indeterminate) {
-  background-image: none; background-color: @void; border-color: @ash;
+  background-image: none; background-color: @void; border-color: #8C766A; box-shadow: none;
 }
-switch { background-image: none; background-color: @crater; border-color: @crater; }
-switch:checked { background-color: @rust; border-color: @rust; }
+switch { background-image: none; background-color: @crater; border-color: @ash; }
+switch:checked, switch:backdrop:checked { background-color: @rust; border-color: @rust; }
 switch:disabled, switch:disabled slider { background-color: @regolith; border-color: @crater; }
-switch:not(:disabled) slider { background-image: none; background-color: @sand; border-color: @crater; }
+switch:not(:disabled) slider { background-image: none; background-color: @sand; border: none; box-shadow: none; margin: 3px; min-height: 16px; min-width: 16px; }
 scale trough, progressbar trough, levelbar trough { background-color: @crater; border-color: @crater; }
 scale highlight, progressbar progress { background-image: none; background-color: @ember; border-color: @ember; }
 levelbar block.filled { background-color: @ember; border-color: @ember; }
 levelbar block.low { background-color: #E3B04B; border-color: #E3B04B; }
 levelbar block.empty { background-color: transparent; border-color: @ash; }
 scale:disabled slider { background-image: none; background-color: @ash; border-color: @crater; }
-scale:not(:disabled) slider { background-image: none; background-color: @sand; border-color: @crater; }
-scrollbar { background-color: transparent; border-color: transparent; }
-scrollbar slider { background-color: @ash; }
+scale:not(:disabled) slider { background-image: none; background-color: @sand; border-color: @crater; box-shadow: none; }
+scrollbar, scrollbar:backdrop { background-color: transparent; border-color: transparent; }
+scrollbar slider { background-color: @ash; min-width: 6px; min-height: 6px; border: 3px solid transparent; background-clip: padding-box; }
+scrollbar.vertical slider { min-height: 32px; }
+scrollbar.horizontal slider { min-width: 32px; }
 scrollbar slider:hover { background-color: @muted; }
-scrollbar slider:active { background-color: @ember; }
+scrollbar slider:hover:active, scrollbar slider:active { background-color: @ember; }
+treeview.view.progressbar { background-image: none; background-color: @rust; }
+treeview.view.trough:selected, treeview.view.trough:selected:focus { background-color: @crater; }
 
-/* Unfocused windows keep the same surfaces with quieter text and marks */
-.background:backdrop { background-color: @basalt; color: @muted; }
-.view:backdrop, .view text:backdrop, textview text:backdrop, iconview:backdrop, treeview.view:backdrop, list:backdrop { background-color: @void; color: @sand; }
-button:backdrop, headerbar button:backdrop, combobox button:backdrop { background-image: none; background-color: @regolith; color: @muted; border-color: @crater; }
-button:checked:backdrop, headerbar button:checked:backdrop, .view:selected:backdrop, treeview.view:selected:backdrop, iconview:selected:backdrop, row:selected:backdrop {
-  background-image: none; background-color: @crater; color: @sand;
-}
-entry:backdrop, spinbutton:not(.vertical):backdrop { background-image: none; background-color: @void; color: @sand; border-color: @crater; }
-
-/* Tabs and headers */
-notebook > header { background-color: @basalt; border-color: @crater; }
-notebook > header tab { color: @muted; background-image: none; }
-notebook > header tab:hover { color: @sand; box-shadow: none; border-color: @ash; }
-notebook > header tab:checked, notebook > header tab:checked:hover { color: @sand; background-color: @regolith; border-color: @ember; box-shadow: none; }
+/* ---- Tabs and list headers ---- */
+notebook > header { background-color: @basalt; border-color: @regolith; }
+notebook > header tab { color: @muted; background-image: none; border-radius: 6px 6px 0 0; }
+notebook > header tab:hover { color: @sand; box-shadow: none; background-color: @regolith; }
+notebook > header tab:checked, notebook > header tab:checked:hover { color: @sand; background-color: @regolith; }
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -2px @ember; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 2px @ember; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -2px 0 @ember; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 2px 0 @ember; }
 notebook > stack:not(:only-child) { background-color: @basalt; }
-treeview.view header button, treeview.view header button:hover {
-  background-color: @basalt; color: @muted; border-color: @crater;
+treeview.view header button, treeview.view header button:hover, treeview.view header button:backdrop {
+  background-color: @void; color: @muted; border: none; border-bottom: 1px solid @regolith; border-radius: 0; padding: 5px 8px; font-weight: 500;
 }
+treeview.view header button:hover { color: @sand; background-color: @basalt; }
+treeview.view acceleditor > label { background-color: @rust_deep; }
+treeview entry.flat:focus, treeview entry:focus { border-color: @ember; }
 link, *:link, button:link > label { color: @dust; }
 *:link:visited, button:visited > label { color: #C99A80; }
+stackswitcher button:checked, headerbar stackswitcher button:checked, headerbar button.toggle:checked { background: @rust_deep; color: @sand; border-color: @rust; }
+calendar { border: none; background-color: transparent; }
+calendar.header { border: none; color: @sand; }
+calendar.button { color: @muted; }
+calendar.highlight { color: @dust; }
+calendar:indeterminate { color: @ash; }
 
-/* Xfce panel and desktop icons */
-.xfce4-panel.background { background-color: @void; color: @sand; }
-.xfce4-panel button { background-color: transparent; border-color: transparent; border-radius: 0; }
-.xfce4-panel button:hover { background-color: @regolith; }
-.xfce4-panel .tasklist button:checked { background-color: @regolith; box-shadow: inset 0 -2px @ember; }
-XfdesktopIconView.view { background-color: transparent; color: @sand; text-shadow: 0 1px 2px #000000; }
-XfdesktopIconView.view:selected, XfdesktopIconView.view:active { background-color: alpha(@rust_deep, .85); color: @sand; }
-#XfceNotifyWindow { background-color: @regolith; border: 1px solid @rust; border-radius: 6px; }
+/* ---- File manager ---- */
+.thunar toolbar { padding: 5px 8px 6px; }
+.thunar .path-bar-button, .thunar .path-bar-button:backdrop { border-color: transparent; background-color: transparent; padding: 4px 8px; }
+.thunar .path-bar-button:hover { background-color: @regolith; }
+.thunar .path-bar-button:checked, .thunar .path-bar-button:checked:backdrop { background-image: none; background-color: @regolith; border-color: @crater; }
+.thunar .path-bar-button:disabled, .thunar .path-bar-button:disabled:backdrop, .thunar .path-bar-slider, .thunar .path-bar-slider:backdrop { background-image: none; background-color: transparent; border-color: transparent; }
+.thunar .sidebar .view { padding: 2px 4px; }
+.thunar .standard-view, .thunar .standard-view .frame { border: none; }
 
-/* Login box and top bar of lightdm-gtk-greeter */
+/* ---- Taskbar ---- */
+.xfce4-panel.background { background-color: alpha(@void, .86); color: @sand; }
+.xfce4-panel button, .xfce4-panel button:backdrop { background-color: transparent; border: none; border-radius: 6px; color: @sand; padding: 0 5px; margin: 5px 1px; }
+.xfce4-panel button:hover { background-color: alpha(@crater, .75); }
+.xfce4-panel button:checked, .xfce4-panel button:active { background-color: alpha(@crater, .95); }
+/* Desktops 1 and 2, drawn as small pills at the far left */
+.xfce4-panel #pager-1 button { min-width: 18px; font-size: 90%; color: @muted; margin: 11px 11px; }
+.xfce4-panel #pager-1 button:checked { background-color: @rust_deep; color: @sand; }
+/* The menu itself sits, unseen, where its window should open; the visible
+   Start button is the launcher next to it. The margin keeps the two so far
+   apart that the menu opens in the middle of the screen. */
+#whiskermenu-button { opacity: 0; margin: 0 185px 0 0; }
+/* The Start button. Icons in the taskbar are 18 px, this one is larger. */
+.xfce4-panel #launcher-5 button image { opacity: 0; }
+.xfce4-panel #launcher-5 button {
+  min-width: 38px; background-image: url("/usr/share/icons/hicolor/scalable/apps/phobos-logo.svg");
+  background-size: 28px 28px; background-position: center; background-repeat: no-repeat;
+}
+/* Clock and the strip at the far right that shows the desktop */
+.xfce4-panel #clock-button { padding: 0 8px; }
+.xfce4-panel #showdesktop-button { min-width: 6px; margin: 0; padding: 0; border-radius: 0; border-left: 1px solid alpha(@ash, .6); }
+#showdesktop-button image { opacity: 0; }
+
+/* ---- Desktop icons ---- */
+XfdesktopIconView.view { background-color: transparent; color: @sand; text-shadow: 0 1px 2px #000000, 0 0 4px alpha(black, .7); border-radius: 5px; }
+XfdesktopIconView.view:selected, XfdesktopIconView.view:active { background-color: alpha(@rust_deep, .75); color: @sand; }
+
+/* ---- Start menu ---- */
+#whiskermenu-window { background-color: @basalt; }
+#whiskermenu-window > frame > border { border: 1px solid @crater; border-radius: 12px; }
+#whiskermenu-window .search-area { padding: 16px 22px 8px; }
+#whiskermenu-window entry { min-height: 38px; border-radius: 19px; padding: 0 14px; background-color: alpha(@void, .75); border: 1px solid @crater; }
+#whiskermenu-window entry:focus { border-color: @ember; }
+#whiskermenu-window .categories { padding: 0 20px; }
+#whiskermenu-window .categories separator { background: none; min-height: 0; min-width: 6px; }
+#whiskermenu-window .category-button { border: none; background: none; border-radius: 6px; padding: 7px 11px; margin: 0 1px; color: @muted; }
+#whiskermenu-window .category-button:hover { background-color: alpha(@crater, .7); color: @sand; }
+#whiskermenu-window .category-button:checked { background-color: @rust_deep; color: @sand; }
+#whiskermenu-window .contents { padding: 4px 16px; }
+#whiskermenu-window scrolledwindow, #whiskermenu-window viewport, #whiskermenu-window .launchers-pane { background: none; border: none; }
+#whiskermenu-window .view, #whiskermenu-window iconview, #whiskermenu-window treeview.view { background-color: transparent; border-radius: 8px; }
+#whiskermenu-window .view:hover, #whiskermenu-window iconview:hover { background-color: alpha(@crater, .8); }
+#whiskermenu-window .view:selected, #whiskermenu-window iconview:selected { background-color: @crater; color: @sand; }
+#whiskermenu-window .title-area { background-color: alpha(@void, .55); border-top: 1px solid @crater; border-radius: 0 0 12px 12px; padding: 9px 24px; }
+#whiskermenu-window .profile-username { font-weight: 600; }
+#whiskermenu-window .command-button { border: none; background: none; border-radius: 6px; padding: 8px; margin: 0 1px; color: @sand; }
+#whiskermenu-window .command-button image, #whiskermenu-window .category-button image { -gtk-icon-style: symbolic; }
+#whiskermenu-window .command-button:hover { background-color: @crater; }
+
+/* ---- Login screen (lightdm-gtk-greeter) ---- */
 #panel_window { background-color: alpha(@void, .75); background-image: none; color: @sand; }
 #panel_window menubar, #panel_window menubar > menuitem { background-color: transparent; color: @sand; }
 #login_window, #shutdown_dialog, #restart_dialog {
-  background-color: alpha(@basalt, .94); color: @sand; border: 1px solid @crater; border-radius: 10px; box-shadow: none;
+  background-color: alpha(@basalt, .94); color: @sand; border: 1px solid @crater; border-radius: 12px; box-shadow: none;
 }
-#login_window entry { min-height: 34px; }
+#login_window entry { min-height: 36px; }
 #content_frame { padding: 16px 16px 8px; border: none; }
 #buttonbox_frame { padding: 8px 16px 16px; background-color: transparent; border: none; }
 #user_image, #user_image_border { border: none; background: none; box-shadow: none; }
 #greeter_infobar { background-color: transparent; border: none; }
 
-/* Remaining places where stock Adwaita uses blue or neutral grey */
-notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px @ember; }
-notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px @ember; }
-notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 @ember; }
-notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 @ember; }
-stackswitcher button:checked, headerbar stackswitcher button:checked, headerbar button.toggle:checked,
-.titlebar:not(headerbar) button.toggle:checked { background: @rust_deep; color: @sand; border-color: @rust; }
-stackswitcher button:checked:backdrop, headerbar stackswitcher button:checked:backdrop, headerbar button.toggle:checked:backdrop {
-  background: @crater; color: @sand; border-color: @crater; box-shadow: none;
-}
-rubberband, .rubberband, .content-view rubberband, .content-view .rubberband, treeview.view rubberband, flowbox rubberband {
-  border: 1px solid @ember; background-color: alpha(@ember, .2);
-}
-.content-view .tile:active, .content-view .tile:selected { background-color: @rust_deep; }
-spinbutton:not(.vertical) progress, entry progress { border-color: @ember; }
-spinbutton:disabled:not(.vertical) { background-color: @basalt; color: @ash; border-color: @crater; }
-treeview entry.flat:focus, treeview entry:focus { border-color: @ember; }
-treeview.view.progressbar { background-image: none; background-color: @rust; }
-treeview.view.trough:selected, treeview.view.trough:selected:focus { background-color: @crater; }
-treeview.view acceleditor > label { background-color: @rust_deep; }
-menubar > menuitem:hover, .menubar > menuitem:hover { box-shadow: inset 0 -2px @ember; color: @sand; }
-menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover { background-color: @rust_deep; color: @sand; }
-switch:backdrop:checked { background-color: @rust; border-color: @rust; }
-scrollbar slider:hover:active { background-color: @ember; }
-scrollbar button:active, scrollbar button:checked { color: @ember; }
-button.suggested-action:backdrop, button.suggested-action.flat:backdrop { background-image: none; background-color: @rust; color: #FFFFFF; border-color: @rust; }
-button.suggested-action:disabled, button.suggested-action:disabled:backdrop { background-image: none; background-color: @regolith; color: @ash; border-color: @crater; }
-.view.content-view.check:not(list), iconview.content-view.check:not(list), .content-view:not(list) check { background-color: @rust; }
+/* ---- Room around the buttons at the bottom of dialogs ---- */
+.dialog-action-area button { margin: 2px 5px 8px; }
+
+/* ---- Bars below lists ---- */
+.inline-toolbar, .inline-toolbar:backdrop { background-image: none; background-color: @basalt; border-color: @crater; box-shadow: none; }

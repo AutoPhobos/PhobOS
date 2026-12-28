@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Clipboard history
+Comment=Keeps what you copied; Super+V shows it. Nothing is written to the disk
+Exec=/usr/lib/phobos/clipboard
+Icon=edit-paste
+OnlyShowIn=XFCE;

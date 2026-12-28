@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Xfce saves the wallpaper per monitor name. These are the usual names. -->
+<!-- Xfce saves the wallpaper per monitor name. These are the
+     usual names; /usr/lib/phobos/display takes care of all others. -->
 <channel name="xfce4-desktop" version="1.0">
   <property name="backdrop" type="empty">
     <property name="screen0" type="empty">
@@ -123,6 +124,12 @@
           <property name="last-image" type="string" value="/usr/share/backgrounds/phobos/phobos-3840x2160.jpg"/>
         </property>
       </property>
+      <property name="monitorscreen" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/phobos/phobos-3840x2160.jpg"/>
+        </property>
+      </property>
       <property name="monitordefault" type="empty">
         <property name="workspace0" type="empty">
           <property name="image-style" type="int" value="5"/>
@@ -137,9 +144,20 @@
       </property>
     </property>
   </property>
+  <!-- Home, trash and drives on the desktop; a double click opens them. -->
   <property name="desktop-icons" type="empty">
+    <property name="style" type="int" value="2"/>
+    <property name="icon-size" type="uint" value="48"/>
+    <property name="use-custom-font-size" type="bool" value="true"/>
+    <property name="font-size" type="double" value="9.5"/>
+    <property name="single-click" type="bool" value="false"/>
+    <property name="show-tooltips" type="bool" value="false"/>
     <property name="file-icons" type="empty">
+      <property name="show-home" type="bool" value="true"/>
+      <property name="show-trash" type="bool" value="true"/>
       <property name="show-filesystem" type="bool" value="false"/>
+      <property name="show-removable" type="bool" value="true"/>
+      <property name="show-device-fixed" type="bool" value="false"/>
     </property>
   </property>
 </channel>

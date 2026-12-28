@@ -1,0 +1,20 @@
+/* Taskbar buttons of the running programs. A short line marks the active
+   program, a dot the others that are open. */
+#docklike-plugin .group { min-width: 38px; margin: 4px 2px; padding: 0; border: none; border-radius: 7px; background-color: transparent; }
+#docklike-plugin .group:hover, #docklike-plugin .hover_group { background-color: alpha(#3B2A23, .65); }
+#docklike-plugin .open_group {
+  background-image: linear-gradient(to right, #B8A398, #B8A398);
+  background-size: 6px 3px; background-position: 50% 100%; background-repeat: no-repeat;
+}
+#docklike-plugin .active_group {
+  background-color: alpha(#3B2A23, .9);
+  background-image: linear-gradient(to right, #DB6B35, #DB6B35);
+  background-size: 18px 3px; background-position: 50% 100%; background-repeat: no-repeat;
+}
+.window_count { color: #F0A06A; font-size: 75%; font-weight: bold; }
+/* Previews above the taskbar */
+.menu { padding: 6px; border: 1px solid #3B2A23; border-radius: 8px; background-color: #1C1411; }
+.menu_item { border-radius: 6px; padding: 4px; }
+.menu_item button { min-width: 20px; min-height: 20px; padding: 2px; border: none; background: none; }
+.menu_item button:hover { background-color: #C42F1B; }
+.hover_menu_item { background-color: #3B2A23; }

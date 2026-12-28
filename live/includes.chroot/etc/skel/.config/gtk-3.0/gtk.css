@@ -1,0 +1,4 @@
+/* Room around the text of the terminal; the theme itself cannot set this. With
+   letters of 8 x 20 pixels a snapped terminal then fills exactly half of a
+   1920 x 1080 screen. */
+vte-terminal { padding: 9px 7px; }

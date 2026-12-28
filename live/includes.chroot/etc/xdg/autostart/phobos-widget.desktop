@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop widget
+Comment=Clock, load and firewall state on the desktop
+Exec=/usr/lib/phobos/widget
+Icon=preferences-desktop-wallpaper
+OnlyShowIn=XFCE;

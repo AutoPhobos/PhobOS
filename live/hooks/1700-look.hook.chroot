@@ -1,0 +1,184 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Finishes the desktop: the icon theme, the shells and the places where programs
+# expect files that live in /usr/share/phobos/look. Runs after 1600-branding.
+set -e
+look=/usr/share/phobos/look
+icons=/usr/share/icons
+theme=$icons/phobos
+
+# --- Icon theme "phobos": Papirus-Dark with folders in deep orange.
+# It only holds links, so it takes no space and follows updates of Papirus.
+rm -rf "$theme"
+mkdir -p "$theme/scalable/apps" "$theme/symbolic/apps"
+sections='scalable/apps,symbolic/apps'
+for places in "$icons"/Papirus/*x*/places; do
+    size=$(basename "$(dirname "$places")")
+    case $size in *@*) continue ;; esac
+    mkdir -p "$theme/$size/places"
+    for icon in "$places"/*; do
+        target=$(readlink "$icon") || continue
+        # folder-documents.svg -> folder-blue-documents.svg and the like
+        case $target in
+            folder-blue*.svg | user-blue*.svg) ;;
+            *) continue ;;
+        esac
+        orange=$(echo "$target" | sed 's/-blue/-deeporange/')
+        if [ -e "$places/$orange" ]; then
+            ln -s "../../../Papirus/$size/places/$orange" "$theme/$size/places/$(basename "$icon")"
+        fi
+    done
+    # Links to links, such as inode-directory.svg -> folder.svg
+    for icon in "$places"/*; do
+        target=$(readlink "$icon") || continue
+        name=$(basename "$icon")
+        if [ ! -e "$theme/$size/places/$name" ] && [ -e "$theme/$size/places/$target" ]; then
+            ln -s "$target" "$theme/$size/places/$name"
+        fi
+    done
+    # The file manager is a folder in the taskbar, not a filing cabinet.
+    if [ -e "$places/folder-deeporange.svg" ]; then
+        mkdir -p "$theme/$size/apps"
+        for name in system-file-manager org.xfce.thunar Thunar; do
+            ln -s "../../../Papirus/$size/places/folder-deeporange.svg" "$theme/$size/apps/$name.svg"
+        done
+        sections="$sections,$size/apps"
+    fi
+    if [ -z "$(ls "$theme/$size/places")" ]; then rm -r "${theme:?}/$size"; continue; fi
+    ln -s "$size" "$theme/$size@2x"
+    sections="$sections,$size/places,$size@2x/places"
+done
+{
+    printf '[Icon Theme]\nName=PhobOS\nComment=Papirus-Dark with rust coloured folders\n'
+    printf 'Inherits=Papirus-Dark,breeze-dark,hicolor\nExample=folder\nDirectories=%s\n' "$sections"
+    printf '\n[scalable/apps]\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=Applications\n'
+    printf '\n[symbolic/apps]\nSize=16\nMinSize=8\nMaxSize=512\nType=Scalable\nContext=Applications\n'
+    for directory in $(echo "$sections" | tr , ' '); do
+        size=${directory%%x*}
+        case $directory in
+            scalable/* | symbolic/*) continue ;;
+            */apps) printf '\n[%s]\nSize=%s\nType=Fixed\nContext=Applications\n' "$directory" "$size" ;;
+            *@2x/*) printf '\n[%s]\nSize=%s\nScale=2\nType=Fixed\nContext=Places\n' "$directory" "$size" ;;
+            *) printf '\n[%s]\nSize=%s\nType=Fixed\nContext=Places\n' "$directory" "$size" ;;
+        esac
+    done
+} > "$theme/index.theme"
+cp "$look"/icons/*.svg "$theme/scalable/apps/"
+# GTK would take the one-colour logo below for every size without this link.
+ln -s ../../../hicolor/scalable/apps/phobos-logo.svg "$theme/scalable/apps/phobos-logo.svg"
+cp "$look"/icons/symbolic/*.svg "$theme/symbolic/apps/"
+# One-colour icons for the Start menu, from GTK's own set
+while read -r name source; do
+    if [ ! -e "$icons/Adwaita/symbolic/$source-symbolic.svg" ]; then echo "missing icon: $source" >&2; exit 1; fi
+    ln -s "../../../Adwaita/symbolic/$source-symbolic.svg" "$theme/symbolic/apps/$name-symbolic.svg"
+done <<EOF2
+org.xfce.settings.manager categories/applications-system
+xfsm-lock status/system-lock-screen
+xfsm-logout actions/system-shutdown
+xfsm-shutdown actions/system-shutdown
+xfsm-reboot actions/system-reboot
+xfsm-switch-user actions/system-switch-user
+xfsm-suspend status/weather-clear-night
+applications-accessories categories/applications-utilities
+applications-development legacy/utilities-terminal
+preferences-desktop categories/preferences-other
+applications-office mimetypes/x-office-document
+applications-other actions/view-app-grid
+EOF2
+# rofi only finds icons of the kind "Applications"; the power and settings menus
+# use some of other kinds.
+for name in system-lock-screen system-suspend system-log-out system-reboot system-shutdown \
+    utilities-terminal preferences-system preferences-system-network network-wired \
+    video-display multimedia-volume-control org.xfce.appfinder applications-science applications-development \
+    applications-internet system-search dialog-password drive-harddisk; do
+    for kind in apps actions categories devices preferences status; do
+        icon=Papirus/48x48/$kind/$name.svg
+        if [ -e "$icons/$icon" ]; then
+            ln -s "../../../$icon" "$theme/48x48/apps/$name.svg"
+            break
+        fi
+    done
+done
+gtk-update-icon-cache -q -f "$theme"
+
+# --- Files at the places where programs look for them
+cp "$look"/applications/*.desktop /usr/share/applications/
+install -Dm644 "$look/btop.theme" /usr/share/btop/themes/phobos.theme
+install -Dm644 "$look/xsession.sh" /etc/X11/Xsession.d/56phobos-look
+install -Dm644 "$look/firefox.js" /etc/firefox-esr/phobos.js
+
+# --- Plain names in the menus. Copies in /usr/local win over the originals and
+# survive their updates; translations of the names stay.
+mkdir -p /usr/local/share/applications
+while IFS='|' read -r file name; do
+    [ -f "/usr/share/applications/$file.desktop" ] || continue
+    sed "0,/^Name=.*/s//Name=$name/" "/usr/share/applications/$file.desktop" \
+        > "/usr/local/share/applications/$file.desktop"
+done <<EOF2
+firefox-esr|Firefox
+thunar|Files
+xfce4-terminal|Terminal
+xfce-settings-manager|Settings
+org.xfce.mousepad|Text editor
+org.xfce.ristretto|Image viewer
+btop|btop
+EOF2
+
+# --- The default mouse pointer, also for the login screen
+mkdir -p "$icons/default"
+printf '[Icon Theme]\nInherits=breeze_cursors\n' > "$icons/default/index.theme"
+
+# --- Qt 6 programs read their colours through qt6ct
+grep -q '^QT_QPA_PLATFORMTHEME=' /etc/environment || echo 'QT_QPA_PLATFORMTHEME=qt6ct' >> /etc/environment
+
+# --- GTK 4 programs ask for this setting to pick their dark side
+if [ -d /usr/share/glib-2.0/schemas ]; then
+    cat > /usr/share/glib-2.0/schemas/90_phobos.gschema.override <<EOF2
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='phobos'
+icon-theme='phobos'
+cursor-theme='breeze_cursors'
+font-name='Inter 10'
+monospace-font-name='JetBrains Mono 10'
+[org.xfce.mousepad.preferences.view]
+color-scheme='phobos'
+font-name='JetBrains Mono 10'
+use-default-monospace-font=false
+show-line-numbers=true
+highlight-current-line=true
+EOF2
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+fi
+
+# Colours of the text editor
+for styles in /usr/share/gtksourceview-*/styles; do
+    if [ -d "$styles" ]; then cp "$look/editor.xml" "$styles/phobos.xml"; fi
+done
+
+# Lock screen: ask light-locker directly. Without this xflock4 tries three
+# other programs first and can give up.
+sed -i 's|\(name="LockCommand" type="string" value="\)"|\1light-locker-command --lock"|' \
+    /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml
+grep -q light-locker-command /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml
+
+# --- Shells. New users get zsh; bash gets the same prompt and aliases.
+sed -i 's|^#\?DSHELL=.*|DSHELL=/usr/bin/zsh|' /etc/adduser.conf
+sed -i 's|^#\? \?SHELL=.*|SHELL=/usr/bin/zsh|' /etc/default/useradd
+if ! grep -q phobos/look /etc/skel/.bashrc; then
+    printf '\n# The PhobOS look: prompt, aliases and the greeting\n. /usr/share/phobos/look/shell.bash\n' >> /etc/skel/.bashrc
+fi
+
+# --- Emoji and symbols for Super+period, from the Unicode names in Python
+python3 -I - > "$look/emoji.txt" <<'EOF2'
+import unicodedata
+ranges = [(0x1F600, 0x1F64F), (0x1F300, 0x1F5FF), (0x1F680, 0x1F6FF), (0x1F900, 0x1F9FF),
+          (0x1FA70, 0x1FAFF), (0x2600, 0x27BF), (0x2190, 0x21FF), (0x2200, 0x22FF),
+          (0x20A0, 0x20BF), (0x2010, 0x203A), (0x00A1, 0x00BF), (0x0391, 0x03C9), (0x2500, 0x257F)]
+for first, last in ranges:
+    for code in range(first, last + 1):
+        char = chr(code)
+        name = unicodedata.name(char, "")
+        if name and unicodedata.category(char)[0] in "SPNL" and "MODIFIER FITZPATRICK" not in name:
+            print(f"{char}  {name.lower()}")
+EOF2

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Window effects
+Comment=Shadows, rounded corners, blur and animations, as far as this computer can draw them
+Exec=/usr/lib/phobos/compositor
+Icon=preferences-desktop-effects
+OnlyShowIn=XFCE;

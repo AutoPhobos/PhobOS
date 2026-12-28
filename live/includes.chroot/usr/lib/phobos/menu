@@ -1,0 +1,123 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# All rofi menus of the desktop. Usage: menu WHAT, with WHAT one of
+#   launcher  find and start a program        toolbox  the security tools
+#   run       run a command                   windows  overview of open windows
+#   power     lock, sleep, restart, ...       quick    settings and terminals
+#   emoji     pick a character and type it    switch   for alt-tab only
+set -u
+look=/usr/share/phobos/look
+themes=$look/rofi
+
+# Everything twice as large where the desktop is, and nearly opaque surfaces
+# where nothing blurs what is behind them.
+scale=$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null || echo 1)
+dpi=$(xfconf-query -c xsettings -p /Xft/DPI 2>/dev/null || echo 96)
+extra=()
+corners=
+effects="${XDG_RUNTIME_DIR:-/tmp}/phobos-effects-$UID"
+if [ "$(cat "$effects" 2>/dev/null)" = full ]; then
+    [ -e "$effects.swapped" ] || extra=(-theme-str '* { surface: #15100ECC; }')
+elif [ -e "$effects.swapped" ]; then
+    corners=$((12 * scale))
+fi
+
+# Rofi scales letters by itself but not lengths; make a larger copy once.
+if [ "$scale" -gt 1 ]; then
+    larger="${XDG_RUNTIME_DIR:-/tmp}/phobos-rofi-$UID-$scale"
+    if [ ! -d "$larger" ]; then
+        mkdir -p "$larger"
+        for theme in "$themes"/*.rasi; do
+            perl -pe "s/(\\d+)px/(\$1 * $scale) . 'px'/ge" "$theme" > "$larger/${theme##*/}"
+        done
+    fi
+    themes=$larger
+fi
+
+# A second press of the shortcut closes the menu.
+if pkill -u "$UID" -x rofi; then exit 0; fi
+
+show() {
+    local theme=$1
+    shift
+    if [ -n "$corners" ]; then /usr/lib/phobos/round-corners "$corners" & fi
+    rofi -dpi $((scale * dpi)) -theme "$themes/$theme.rasi" "${extra[@]}" "$@"
+}
+# Reads "label|icon|command" lines, shows them and runs the chosen command.
+choose() {
+    local theme=$1 lines picked label icon
+    shift
+    lines=$(cat)
+    picked=$(while IFS='|' read -r label icon _; do
+        printf '%s\0icon\x1f%s\n' "$label" "$icon"
+    done <<< "$lines" | show "$theme" -dmenu -i -format i "$@")
+    [[ $picked =~ ^[0-9]+$ ]] || exit 0
+    eval "$(sed -n "$((picked + 1))p" <<< "$lines" | cut -d'|' -f3-)" &
+}
+
+case ${1:-launcher} in
+    launcher)
+        show launcher -show drun -modes "drun,window,run" -show-icons \
+            -sort -sorting-method fzf ;;
+    toolbox)
+        categories=$(printf ',X-Phobos-%s' recon web network passwords reversing forensics exploitation ai)
+        show toolbox -show drun -modes drun -show-icons \
+            -drun-categories "${categories#,}" -drun-match-fields name,comment \
+            -drun-display-format '{name}<span size="smaller" alpha="90%">   {comment}</span>' ;;
+    run)
+        show run -show run -modes run ;;
+    windows)
+        # As many pictures side by side and rows as there are windows
+        count=$(wmctrl -l | awk '$2 >= 0' | wc -l)
+        columns=$((count < 3 ? 2 : 3))
+        rows=$(((count + columns - 1) / columns))
+        rows=$((rows < 1 ? 1 : rows > 3 ? 3 : rows))
+        extra+=(-theme-str "listview { lines: $rows; columns: $columns; } window { width: $((columns * 27))%; }")
+        show windows -show window -modes window -show-icons -window-thumbnail \
+            -window-format '{t}' ;;
+    switch)
+        # Started by alt-tab, which confirms the choice when Alt is released.
+        row=1
+        if [ "${2:-}" = back ]; then row=$(($(wmctrl -l | wc -l) - 1)); fi
+        show switch -show window -modes window -show-icons -window-thumbnail \
+            -window-format '{t}' -selected-row "$row" \
+            -kb-element-next "" -kb-element-prev "" \
+            -kb-move-char-back "" -kb-move-char-forward "" \
+            -kb-row-right "Alt+Tab,Tab,Right" -kb-row-left "Alt+ISO_Left_Tab,ISO_Left_Tab,Left" \
+            -kb-accept-entry "Return,KP_Enter,!Alt+Alt_L" -kb-cancel "Escape,Alt+Escape" ;;
+    power)
+        choose power -p "Goodbye, $USER" << 'LIST'
+Lock|system-lock-screen|xflock4
+Sleep|system-suspend|xfce4-session-logout --suspend
+Sign out|system-log-out|xfce4-session-logout --logout --fast
+Restart|system-reboot|xfce4-session-logout --reboot --fast
+Shut down|system-shutdown|xfce4-session-logout --halt --fast
+LIST
+        ;;
+    quick)
+        choose quick -p "" << 'LIST'
+Terminal|utilities-terminal|exo-open --launch TerminalEmulator
+Task manager|utilities-system-monitor|xfce4-taskmanager
+Files|system-file-manager|exo-open --launch FileManager
+Settings|preferences-system|xfce4-settings-manager
+Network connections|network-wired|nm-connection-editor
+Screens|video-display|xfce4-display-settings
+Sound|multimedia-volume-control|pavucontrol
+Power options|xfce4-power-manager-settings|xfce4-power-manager-settings
+Security tools|phobos-toolbox|/usr/lib/phobos/menu toolbox
+Run a command|org.xfce.appfinder|/usr/lib/phobos/menu run
+Shut down or sign out|system-shutdown|/usr/lib/phobos/menu power
+LIST
+        ;;
+    emoji)
+        target=$(xdotool getactivewindow 2>/dev/null)
+        line=$(show emoji -dmenu -i -p "" < "$look/emoji.txt")
+        char=${line%% *}
+        [ -n "$char" ] || exit 0
+        printf %s "$char" | xclip -selection clipboard
+        [ -n "$target" ] && xdotool windowfocus --sync "$target" 2>/dev/null
+        xdotool type --clearmodifiers "$char" ;;
+    *)
+        sed -n '3,7s/^# \?//p' "$0"
+        exit 2 ;;
+esac

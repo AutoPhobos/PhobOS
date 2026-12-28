@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Super key opens the Start menu
+Comment=A press of Super alone acts like Ctrl+Esc; Super with other keys stays as it is
+Exec=xcape -t 500 -e "Super_L=Control_L|Escape;Super_R=Control_L|Escape"
+Icon=preferences-desktop-keyboard
+OnlyShowIn=XFCE;

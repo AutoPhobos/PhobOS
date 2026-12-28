@@ -1,0 +1,5 @@
+/* For rofi started by hand; the desktop uses /usr/lib/phobos/menu. */
+configuration {
+    show-icons: true;
+}
+@theme "/usr/share/phobos/look/rofi/launcher.rasi"

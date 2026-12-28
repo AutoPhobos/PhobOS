@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper on new screens
+Comment=Sets the PhobOS wallpaper on screens that have none yet
+Exec=/usr/lib/phobos/display
+Icon=preferences-desktop-wallpaper
+OnlyShowIn=XFCE;

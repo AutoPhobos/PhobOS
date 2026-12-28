@@ -58,7 +58,7 @@ install -Dm644 -t "$INC/etc/lightdm" "$ART/lightdm/lightdm-gtk-greeter.conf"
 install -Dm644 -t "$SHARE/xfce4/terminal/colorschemes" "$ART/xfce/phobos.theme"
 install -d "$SHARE/plymouth/themes" "$SHARE/themes" "$INC/boot/grub/themes" "$INC/etc/calamares/branding"
 cp -r "$ART/plymouth/phobos" "$SHARE/plymouth/themes/"
-cp -r "$ART/gtk/phobos" "$SHARE/themes/"
+cp -r "$ART/gtk/phobos" "$ART/gtk/phobos-hidpi" "$SHARE/themes/"
 cp -r "$ART/grub/phobos" "$INC/boot/grub/themes/"
 cp -r "$ART/calamares/phobos" "$INC/etc/calamares/branding/"
 

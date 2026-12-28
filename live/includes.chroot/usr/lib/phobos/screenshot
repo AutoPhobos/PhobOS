@@ -1,0 +1,20 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Takes a screenshot, puts it in the clipboard and in Pictures/Screenshots.
+# Usage: screenshot full|region|window
+set -eu
+case ${1:-full} in
+    region) what=--region ;;
+    window) what=--window ;;
+    *) what=--fullscreen ;;
+esac
+folder="$(xdg-user-dir PICTURES)/Screenshots"
+mkdir -p "$folder"
+file="$folder/Screenshot $(date '+%Y-%m-%d %H%M%S').png"
+xfce4-screenshooter "$what" --save "$file"
+# No file means that the selection was cancelled.
+[ -s "$file" ] || exit 0
+# xfce4-screenshooter could fill the clipboard too, but then it only ends when
+# something else is copied.
+xclip -selection clipboard -t image/png -i "$file" >/dev/null 2>&1
+notify-send --icon=org.xfce.screenshooter --app-name=Screenshot "Screenshot saved" "It is also in the clipboard: ${file##*/}"

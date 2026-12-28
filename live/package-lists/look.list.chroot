@@ -1,0 +1,10 @@
+# The PhobOS look; see live/hooks/1700-look.hook.chroot for what each part does.
+# Taskbar, compositor, launcher, clipboard history, task manager
+xfce4-docklike-plugin xfce4-power-manager-plugins picom rofi xfce4-clipman-plugin xfce4-taskmanager
+# Shortcuts: Super alone, window snapping helpers, clipboard, graphics check
+xcape xdotool wmctrl xclip x11-utils x11-xserver-utils mesa-utils libnotify-bin
+# Desktop widget, mouse pointer, Qt programs in our colours
+conky-std breeze-cursor-theme qt6ct
+# Terminal
+zsh zsh-autosuggestions zsh-syntax-highlighting starship fastfetch
+eza bat fd-find ripgrep fzf btop cava cmatrix pipes-sh tty-clock

@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Prints "on" or "off" for the desktop widget. Works without root: ufw is on
+# when its settings say so and systemd has loaded the rules.
+if grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active --quiet ufw; then
+    echo on
+else
+    echo off
+fi

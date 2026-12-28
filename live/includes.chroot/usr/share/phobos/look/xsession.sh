@@ -22,3 +22,8 @@ phobos_find_defaults() {
 XDG_CONFIG_DIRS="$(phobos_find_defaults)${XDG_CONFIG_DIRS:-/etc/xdg}"
 export XDG_CONFIG_DIRS
 unset -f phobos_find_defaults
+# Without a graphics driver GTK 4 programs start faster and draw more reliably
+# when they do not go through OpenGL.
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+    export GSK_RENDERER=cairo
+fi

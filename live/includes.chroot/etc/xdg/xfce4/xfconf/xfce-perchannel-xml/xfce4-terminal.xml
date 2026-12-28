@@ -11,6 +11,20 @@
   <property name="color-selection" type="string" value="#F1E6DE"/>
   <property name="tab-activity-color" type="string" value="#DB6B35"/>
   <property name="color-palette" type="string" value="#3B2A23;#E8604F;#9DB36B;#E3B04B;#7FA6B8;#C98AA0;#7FB5A6;#D9C8BC;#8C766A;#FF8A73;#BCD08A;#F5CB73;#A3C6D6;#E3AEBF;#A3D1C4;#F1E6DE"/>
-  <property name="font-use-system" type="bool" value="true"/>
-  <property name="misc-default-geometry" type="string" value="100x28"/>
+  <property name="font-use-system" type="bool" value="false"/>
+  <property name="font-name" type="string" value="JetBrains Mono 10.5"/>
+  <property name="misc-default-geometry" type="string" value="104x28"/>
+  <property name="misc-menubar-default" type="bool" value="false"/>
+  <property name="misc-toolbar-default" type="bool" value="false"/>
+  <property name="misc-borders-default" type="bool" value="true"/>
+  <property name="misc-cursor-shape" type="string" value="TERMINAL_CURSOR_SHAPE_IBEAM"/>
+  <property name="misc-cursor-blinks" type="bool" value="true"/>
+  <property name="misc-highlight-urls" type="bool" value="true"/>
+  <property name="misc-confirm-close" type="bool" value="true"/>
+  <property name="scrolling-bar" type="string" value="TERMINAL_SCROLLBAR_NONE"/>
+  <property name="scrolling-lines" type="uint" value="20000"/>
+  <!-- See-through background; picom adds the blur where it can. -->
+  <property name="background-mode" type="string" value="TERMINAL_BACKGROUND_TRANSPARENT"/>
+  <!-- /usr/lib/phobos/compositor changes 0.96 to 0.84 where it can blur what is behind -->
+  <property name="background-darkness" type="double" value="0.96"/>
 </channel>

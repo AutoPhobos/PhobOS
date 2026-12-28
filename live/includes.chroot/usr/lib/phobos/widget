@@ -1,0 +1,60 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Shows the desktop widget (conky) in a size that fits the main screen, and
+# starts it again when the screen changes.
+#
+# Usage: widget [toggle]   Super+W runs "widget toggle".
+set -u
+run="${XDG_RUNTIME_DIR:-/tmp}/phobos-widget-$UID"
+off="${XDG_CONFIG_HOME:-$HOME/.config}/phobos/no-widget"
+
+running() { [ -r "$run.pid" ] && grep -qs phobos/widget "/proc/$(cat "$run.pid")/cmdline"; }
+
+if [ "${1:-}" = toggle ]; then
+    if running; then
+        mkdir -p "${off%/*}"
+        : > "$off"
+        kill "$(cat "$run.pid")"
+        exit 0
+    fi
+    rm -f "$off"
+fi
+if [ -e "$off" ] || running; then exit 0; fi
+echo $$ > "$run.pid"
+
+conky=
+events=
+trap 'kill $conky $events 2>/dev/null; rm -f "$run.pid"; exit 0' TERM INT HUP
+
+# The desktop has to be there first, or it would cover the widget.
+for _ in $(seq 50); do
+    pgrep -u "$UID" -x xfdesktop >/dev/null && break
+    sleep 0.2
+done
+sleep 1
+
+screen() {
+    local at
+    at=$(xrandr --current 2>/dev/null |
+        sed -n 's/.* connected \(primary \)\?\([0-9]*x[0-9]*+[0-9]*+[0-9]*\).*/\1\2/p' | sort -r | head -n 1)
+    echo "${at:-$(xprop -root _NET_DESKTOP_GEOMETRY 2>/dev/null | sed 's/.*= //; s/, /x/')}"
+}
+
+# xev prints a line whenever the screen layout changes and is asleep otherwise.
+exec {pipe}< <(exec xev -root -event randr 2>/dev/null)
+events=$!
+while :; do
+    now=$(screen)
+    size=${now#primary }
+    size=${size%%+*}
+    PHOBOS_WIDTH=${size%x*} PHOBOS_HEIGHT=${size#*x} \
+        conky --quiet --config=/usr/share/phobos/look/conky.lua 2>/dev/null &
+    conky=$!
+    while [ "$(screen)" = "$now" ]; do
+        # Without the X server the session is over.
+        read -r -u "$pipe" _ || { kill "$conky" 2>/dev/null; rm -f "$run.pid"; exit 0; }
+        while read -r -t 0.5 -u "$pipe" _; do :; done
+    done
+    kill "$conky"
+    wait "$conky" 2>/dev/null
+done

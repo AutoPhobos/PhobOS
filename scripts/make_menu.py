@@ -9,15 +9,16 @@ import sys
 import tomllib
 from pathlib import Path
 
+# Names in the menu. The icons are called phobos-<category>.
 CATEGORIES = {
-    "recon": ("Reconnaissance", "system-search"),
-    "web": ("Web", "applications-internet"),
-    "network": ("Network", "network-wired"),
-    "passwords": ("Passwords", "dialog-password"),
-    "reversing": ("Reverse engineering", "applications-development"),
-    "forensics": ("Forensics", "drive-harddisk"),
-    "exploitation": ("Exploitation", "utilities-terminal"),
-    "ai": ("AI security", "applications-science"),
+    "recon": "Reconnaissance",
+    "web": "Web",
+    "network": "Network",
+    "passwords": "Passwords",
+    "reversing": "Reverse engineering",
+    "forensics": "Forensics",
+    "exploitation": "Exploitation",
+    "ai": "AI security",
 }
 # These bring their own window and their own menu entry from Debian.
 HAVE_A_WINDOW = {"wireshark"}
@@ -25,10 +26,9 @@ HAVE_A_WINDOW = {"wireshark"}
 
 def desktop_entry(tool):
     name = tool["name"]
-    icon = CATEGORIES[tool["category"]][1]
     return (f"[Desktop Entry]\nType=Application\nName={name}\nComment={tool['summary']}\n"
             f"Exec=xfce4-terminal --title={name} -x /usr/lib/phobos/open-tool {name}\n"
-            f"Icon={icon}\nTerminal=false\n"
+            f"Icon=phobos-{tool['category']}\nTerminal=false\n"
             f"Categories=X-Phobos-{tool['category']};\n")
 
 
@@ -59,8 +59,8 @@ def main():
             file_name = f"phobos-tool-{tool['name'].lower()}.desktop"
             write(applications / file_name, desktop_entry(tool))
     write(directories / "phobos.directory", directory_entry("PhobOS™ tools", "phobos-logo"))
-    for category, (title, icon) in CATEGORIES.items():
-        write(directories / f"phobos-{category}.directory", directory_entry(title, icon))
+    for category, title in CATEGORIES.items():
+        write(directories / f"phobos-{category}.directory", directory_entry(title, f"phobos-{category}"))
 
     menus = "".join(submenu(category) for category in CATEGORIES)
     write(target / "etc/xdg/menus/applications-merged/phobos.menu",

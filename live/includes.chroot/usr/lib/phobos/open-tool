@@ -4,4 +4,5 @@
 phobos tools "$1"
 echo "Type the name of the tool to use it. Test only systems you are authorized to test."
 echo
-exec bash
+export PHOBOS_GREETED="$WINDOWID"
+exec "${SHELL:-bash}"

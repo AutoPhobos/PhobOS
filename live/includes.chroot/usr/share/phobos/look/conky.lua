@@ -8,8 +8,10 @@ local scale = math.max(0.72, math.min(height / 1080, width / 1700))
 local function px(n) return math.floor(n * scale + 0.5) end
 
 local function font(name, size) return string.format("${font %s:pixelsize=%d}", name, px(size)) end
-local label = "${color B8A398}" .. font("Inter:medium", 15)
-local value = "${color F1E6DE}" .. font("Inter:medium", 15)
+-- Small text stays readable on small screens.
+local small = math.max(15, 13 / scale)
+local label = "${color B8A398}" .. font("Inter:medium", small)
+local value = "${color F1E6DE}" .. font("Inter:medium", small)
 
 conky.config = {
     alignment = "top_left",

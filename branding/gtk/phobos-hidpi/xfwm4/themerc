@@ -1,0 +1,17 @@
+# PhobOS window frames. The images are made by branding/gtk/make_frames.py.
+active_text_color=#F1E6DE
+inactive_text_color=#A08C82
+title_shadow_active=false
+title_shadow_inactive=false
+full_width_title=true
+title_alignment=left
+title_horizontal_offset=4
+button_layout=O|HMC
+button_offset=0
+button_spacing=0
+maximized_offset=0
+show_app_icon=true
+shadow_opacity=55
+shadow_delta_y=-4
+shadow_delta_width=4
+shadow_delta_height=4

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Notifications slide in above the clock and stay in the list of the bell. -->
+<channel name="xfce4-notifyd" version="1.0">
+  <property name="theme" type="string" value="phobos"/>
+  <property name="notify-location" type="string" value="bottom-right"/>
+  <property name="initial-opacity" type="double" value="1"/>
+  <property name="do-fadeout" type="bool" value="true"/>
+  <property name="do-slideout" type="bool" value="true"/>
+  <property name="expire-timeout" type="int" value="6"/>
+  <property name="min-width-enabled" type="bool" value="true"/>
+  <property name="min-width" type="uint" value="340"/>
+  <property name="notification-log" type="bool" value="true"/>
+  <property name="log-max-size-enabled" type="bool" value="true"/>
+  <property name="log-max-size" type="uint" value="100"/>
+</channel>
