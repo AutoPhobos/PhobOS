@@ -14,7 +14,7 @@ For whoever continues the build. Rewrite this file, do not append to it.
 ## Next
 1. Try it on real hardware: desktop effects, Wi-Fi, NVIDIA setup, Secure Boot.
 2. Try `phobos setup model` and scan a real local model with garak.
-3. Publish the release draft v0.1.0 on GitHub (only the owner does that), after a try with the real Rufus.
+3. Try the ISO with the real Rufus, then create the release v0.1.0 on GitHub by hand and upload it: only the owner does that.
 
 ## Known problems
 - Not tested: Rufus itself, real hardware, VirtualBox, VMware, dual boot with a real Windows, desktop blur and animations, `phobos setup nvidia`, ollama with a real model.
