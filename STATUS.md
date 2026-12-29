@@ -5,17 +5,19 @@ For whoever continues the build. Rewrite this file, do not append to it.
 ## Done
 - `./build.sh` builds the full ISO (about 2 GB) in a container, also from a fresh clone; `./test.sh` tests it.
 - Boots in BIOS and UEFI to the desktop; the full test in the live system passes, with 54 of 54 tools.
-- Installs in UEFI, in BIOS, and encrypted with Secure Boot on; each installed system boots and passes its checks.
+- Starts from USB sticks written like Rufus does it (ISO and DD mode, Secure Boot on); a persistent partition keeps files.
+- Installs in UEFI, in BIOS, and encrypted with Secure Boot on; each installed system boots and passes its checks. A Windows disk shows up in the boot menu.
+- An independent tester built it from a fresh clone and installed it by hand; its findings are fixed.
 - Desktop: taskbar, Start menu, launcher, snapping, terminal, widget. Seen in virtual machines.
 - `phobos` command and lab: 70 unit tests, and doctor, lab and scan pass in the virtual machine.
 
 ## Next
 1. Try it on real hardware: desktop effects, Wi-Fi, NVIDIA setup, Secure Boot.
 2. Try `phobos setup model` and scan a real local model with garak.
-3. Publish the ISO with its checksum.
+3. Publish the release draft v0.1.0 on GitHub (only the owner does that), after a try with the real Rufus.
 
 ## Known problems
-- Not tested: real hardware, desktop blur and animations, `phobos setup nvidia`, ollama with a real model.
+- Not tested: Rufus itself, real hardware, VirtualBox, VMware, dual boot with a real Windows, desktop blur and animations, `phobos setup nvidia`, ollama with a real model.
 - No KVM on the build machine: virtual machines run in slow emulation, all tests take about three hours.
 - garak runs without PyTorch, so detectors that are Hugging Face models are skipped.
 - `promptfoo view` listens on all interfaces and cannot be told otherwise; the firewall covers it.
@@ -26,7 +28,9 @@ For whoever continues the build. Rewrite this file, do not append to it.
 - No test back door in the ISO: the harness types on the virtual keyboard and reads results from an extra disk.
 - ufw as the firewall: easy for users, and it drops all incoming traffic by default.
 - `ID=phobos` with `VERSION_CODENAME=trixie` in os-release: own name, and software that looks for Debian still works.
-- squashfs with zstd instead of xz: larger, but starts much faster.
+- squashfs with zstd instead of xz: larger, but starts much faster. Level 19, 1 MB blocks and only one copy of the initrd keep the ISO below GitHub's limit of 2 GiB per file; the build stops above it.
+- systemd-timesyncd with Debian's time servers: a wrong clock breaks TLS and scan reports.
+- A VM test starts over once if QEMU itself crashes, never for a failed check.
 - Calamares makes no GeoIP or internet check: installing contacts nobody.
 - Commits use GitHub's no-reply address: the repo is public.
 - promptfoo pings its maker even with telemetry off, so `/etc/hosts` in the image sends that name nowhere.

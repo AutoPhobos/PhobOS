@@ -63,7 +63,7 @@ phobos lab down
 
 ## Build it
 
-There is no ready-made download yet, so you build the ISO yourself. You need Linux or WSL2, Docker, about 40 GB of free disk space and an internet connection.
+Ready-made ISOs appear on the [Releases page](https://github.com/AutoPhobos/PhobOS/releases), together with their checksum. To build the ISO yourself, you need Linux or WSL2, Docker, about 40 GB of free disk space and an internet connection.
 
 ```bash
 git clone https://github.com/AutoPhobos/PhobOS.git
@@ -93,7 +93,7 @@ VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4
 
 ## Start it from a USB stick
 
-You need a USB stick with at least 4 GB. **Everything on it will be deleted.**
+You need the ISO from the [Releases page](https://github.com/AutoPhobos/PhobOS/releases) (or your own build) and a USB stick with at least 4 GB. **Everything on the stick will be deleted.**
 
 On Windows, with [Rufus](https://rufus.ie):
 
