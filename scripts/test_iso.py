@@ -54,7 +54,7 @@ def boot_test(firmware, iso, results, mode, cpus, name=None, **machine):
         boot_seconds = round(time.time() - started)
         finished = ready and run_guest(vm, share, mode, 900 * slow)
         vm.press("ctrl", "alt", "f7")
-        time.sleep(15)
+        time.sleep(15 * slow)  # without KVM the wallpaper needs a minute longer
         vm.screenshot("desktop")
     summary = {"firmware": name or firmware, "console_reached": ready, "finished": bool(finished),
                "seconds_to_console": boot_seconds, "checks": []}
