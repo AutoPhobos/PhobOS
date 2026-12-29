@@ -1,0 +1,22 @@
+# Tests the Windows helper on a real Windows, whenever it changes.
+name: Windows helper
+on:
+  push:
+    paths: ["windows/**", "tests/windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        shell: bash
+        run: |
+          if python tests/windows/test_usb_helper.py > log.txt 2>&1; then kind=notice; result=0; else kind=error; result=1; fi
+          cat log.txt
+          # The end of the log also appears on the summary page of the run.
+          echo "::$kind::$(tail -c 3500 log.txt | sed 's/%/%25/g' | tr -d '\r' | sed ':a;N;$!ba;s/\n/%0A/g')"
+          exit $result

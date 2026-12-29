@@ -1,0 +1,2 @@
+# Batch files need Windows line ends, also when they are downloaded from GitHub.
+*.cmd -text
