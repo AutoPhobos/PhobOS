@@ -7,6 +7,7 @@ For whoever continues the build. Rewrite this file, do not append to it.
 - Boots in BIOS and UEFI to the desktop; the full test in the live system passes, with 54 of 54 tools.
 - Starts from USB sticks written like Rufus does it (ISO and DD mode, Secure Boot on); a persistent partition keeps files.
 - Installs in UEFI, in BIOS, and encrypted with Secure Boot on; each installed system boots and passes its checks. A Windows disk shows up in the boot menu.
+- `windows/PhobOS-USB.cmd` gets the ISO and Rufus, checks both and opens Rufus. GitHub tests it on a real Windows at every change.
 - An independent tester built it from a fresh clone and installed it by hand; its findings are fixed.
 - Desktop: taskbar, Start menu, launcher, snapping, terminal, widget. Seen in virtual machines.
 - `phobos` command and lab: 70 unit tests, and doctor, lab and scan pass in the virtual machine.
@@ -14,10 +15,11 @@ For whoever continues the build. Rewrite this file, do not append to it.
 ## Next
 1. Try it on real hardware: desktop effects, Wi-Fi, NVIDIA setup, Secure Boot.
 2. Try `phobos setup model` and scan a real local model with garak.
-3. Try the ISO with the real Rufus, then create the release v0.1.0 on GitHub by hand and upload it: only the owner does that.
+3. Try the ISO with the real Rufus, then create the release v0.1.0 on GitHub with the ISO, its `.sha256` and `PhobOS-USB.cmd`: only the owner does that.
+4. After building a new ISO, put its name, size, address and checksum into `windows/PhobOS-USB.cmd`.
 
 ## Known problems
-- Not tested: Rufus itself, real hardware, VirtualBox, VMware, dual boot with a real Windows, desktop blur and animations, `phobos setup nvidia`, ollama with a real model.
+- Not tested: a stick written by Rufus itself, real hardware, VirtualBox, VMware, dual boot with a real Windows, desktop blur and animations, `phobos setup nvidia`, ollama with a real model.
 - No KVM on the build machine: virtual machines run in slow emulation, all tests take about three hours.
 - garak runs without PyTorch, so detectors that are Hugging Face models are skipped.
 - `promptfoo view` listens on all interfaces and cannot be told otherwise; the firewall covers it.
@@ -29,6 +31,8 @@ For whoever continues the build. Rewrite this file, do not append to it.
 - ufw as the firewall: easy for users, and it drops all incoming traffic by default.
 - `ID=phobos` with `VERSION_CODENAME=trixie` in os-release: own name, and software that looks for Debian still works.
 - squashfs with zstd instead of xz: larger, but starts much faster. Level 19, 1 MB blocks and only one copy of the initrd keep the ISO below GitHub's limit of 2 GiB per file; the build stops above it.
+- Rufus writes its own SYSLINUX 6.04-pre1 to the stick, not Debian's: tried by hand with its files and installer code, starts in BIOS mode.
+- The Windows helper is a batch file: readable, no installation, no PowerShell policy in the way. It never writes to a disk itself.
 - systemd-timesyncd with Debian's time servers: a wrong clock breaks TLS and scan reports.
 - A VM test starts over once if QEMU itself crashes, never for a failed check.
 - Calamares makes no GeoIP or internet check: installing contacts nobody.

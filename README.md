@@ -93,29 +93,28 @@ VirtualBox and VMware work the same way: a 64-bit Debian machine with at least 4
 
 ## Start it from a USB stick
 
-You need the ISO from the [Releases page](https://github.com/AutoPhobos/PhobOS/releases) (or your own build) and a USB stick with at least 4 GB. **Everything on the stick will be deleted.**
+You need a USB stick with at least 4 GB. **Everything on the stick will be deleted.**
 
-On Windows, with [Rufus](https://rufus.ie):
+**On Windows 10 or 11, the easy way:** download [`PhobOS-USB.cmd`](https://github.com/AutoPhobos/PhobOS/releases/latest/download/PhobOS-USB.cmd) from the [Releases page](https://github.com/AutoPhobos/PhobOS/releases) and double-click it. It downloads PhobOS and [Rufus](https://rufus.ie), checks that both are complete and unchanged, and opens Rufus with everything chosen except your stick. Then:
 
-1. Plug in the stick and open Rufus. Under **Device**, check that your stick is chosen.
-2. Click **SELECT** and choose `phobos-os-0.1.0-amd64.iso`. Leave the other settings as they are.
-3. Click **START**. If Rufus asks how to write the image, keep the recommended **ISO Image mode**; **DD Image mode** works too. If it offers to download a file it needs, say yes.
-4. When the bar says **READY**, close Rufus and remove the stick safely.
+1. Under **Device**, check that your stick is chosen.
+2. Click **START** and accept what Rufus suggests: **ISO Image mode**, **Yes** to a small download, then **OK**.
+3. When the bar says **READY**, close Rufus.
 
-On Linux and macOS, [balenaEtcher](https://etcher.balena.io) does the same job.
+Windows may warn about the file because it has no paid signature. It is a short text file: right-click it and choose **Edit** to read what it does.
 
-Then, on the computer you want to use:
-
-1. Plug in the stick and switch the computer on. Press the key for its boot menu right away, often F12, F9, F11 or Esc.
-2. Choose the stick, then **PhobOS™ Live**. Secure Boot can stay on.
-
-The live system runs from the stick and does not change the computer. It forgets everything when you switch it off, unless you give it room to keep things: with a larger stick, move the slider **Persistent partition size** in Rufus before you click START. Files kept that way are not encrypted. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real computer.
-
-To check that the ISO is complete, compare the result of this command in the Windows terminal with the `.sha256` file:
+**By hand, also on Linux and macOS:** download the ISO from the [Releases page](https://github.com/AutoPhobos/PhobOS/releases) and write it with Rufus or [balenaEtcher](https://etcher.balena.io). To check that the ISO is complete, compare the result of this command in the Windows terminal with the `.sha256` file:
 
 ```powershell
 certutil -hashfile phobos-os-0.1.0-amd64.iso SHA256
 ```
+
+**Then start the computer from the stick:**
+
+- The Windows computer you are using: hold **Shift**, click **Restart** in the Start menu, then choose **Use a device** and your stick.
+- Any other computer: plug in the stick, switch the computer on and press the key for its boot menu right away, often F12, F9, F11 or Esc.
+
+Choose **PhobOS™ Live**. Secure Boot can stay on. The live system runs from the stick and does not change the computer. It forgets everything when you switch it off, unless you give it room to keep things: with a larger stick, move the slider **Persistent partition size** in Rufus before you click START. Files kept that way are not encrypted. PhobOS has only been tested in virtual machines so far, so back up your data before you install it on a real computer.
 
 ## Good to know
 
